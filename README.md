@@ -1,0 +1,12 @@
+# MEM – Test-Webseite
+
+Entwurf für den Relaunch von mem-rastede.de.
+
+**Hier ansehen:** https://framesstudio.github.io/mem-test-webseite/
+
+## Hinweise zum Entwurf
+
+- Das ist eine Testseite. Sie ist nicht in Suchmaschinen gelistet und ersetzt die bestehende Webseite nicht.
+- Beide Anfrageformulare laufen im Demo-Modus. Es werden keine Daten verschickt oder gespeichert.
+- Die Texte basieren auf der aktuellen Webseite. Bitte prüfen Sie Formulierungen, Team-Namen und Leistungen.
+- Am besten in einem aktuellen Browser ansehen (Chrome, Safari, Edge oder Firefox), gern auch auf dem Handy. Die Animationen entstehen beim Scrollen.
