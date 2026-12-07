@@ -14,7 +14,7 @@
   const CFG = {
     loaderMin: 2100,        // ms: Mindestdauer (Logo zeichnet sich)
     loaderMax: 4500,        // ms: spätestens dann startet die Seite
-    formEndpoint: '',       // [PLATZHALTER] Formular-Backend (POST, JSON, nur https). Leer = Demo-Modus. Domain auch in der CSP (index.html, connect-src) eintragen
+    formEndpoint: '',       // Formular-Empfänger (server/mem-anfrage/anfrage.php auf dem MEM-Webspace), z. B. 'https://www.mem-rastede.de/mem-anfrage/anfrage.php'. Leer = Demo-Modus. Fremde Domain auch in der CSP (index.html, connect-src) eintragen
   };
 
   if (motion) { gsap.registerPlugin(ST); gsap.defaults({ ease: 'expo.out' }); root.classList.add('motion'); }
@@ -244,7 +244,7 @@
     // Bots füllen das versteckte Feld aus oder senden sofort ab: Sie sehen „Danke", es wird nichts verschickt.
     if (trap || Date.now() - T0 < 3000) { await pause(900); return true; }
     if (!CFG.formEndpoint) { await pause(900); return true; }
-    if (!/^https:\/\//.test(CFG.formEndpoint)) return false;
+    if (!/^(https:\/\/|\/(?!\/))/.test(CFG.formEndpoint)) return false; // nur https oder Pfad auf derselben Seite
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
     try {
       const r = await fetch(CFG.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cleanLead(data)), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', redirect: 'error', signal: ctl.signal });
@@ -294,7 +294,7 @@
       send.disabled = true; form.classList.add('is-sending');
       const ok = await sendLead(data, $('#q-website').value);
       send.disabled = false; form.classList.remove('is-sending');
-      if (!ok) { err(1, 'Das hat leider nicht geklappt. Bitte rufen Sie uns an: 04402 5959800.'); return; }
+      if (!ok) { err(1, 'Das hat leider nicht geklappt. Bitte rufen Sie uns an (04402 5959800) oder schreiben Sie an info@mem-rastede.de.'); return; }
       steps.forEach((st) => { st.classList.add('is-off'); st.classList.remove('is-enter'); });
       bars.forEach((b) => b.classList.add('is-on')); count.textContent = '✓';
       const first = data.name.split(/\s+/)[0];
@@ -388,11 +388,11 @@
       if (cur < steps.length - 1) { if (validate(cur)) show(cur + 1, 1); return; }
       if (!validate(cur)) return;
       const fd = new FormData(form);
-      const data = { leistungen: fd.getAll('leistung'), objekt: fd.get('objekt') || '', vorhaben: fd.get('vorhaben') || '', plz: fd.get('plz') || '', zeitraum: fd.get('zeitraum') || '', name: fd.get('name'), telefon: fd.get('telefon'), email: fd.get('email'), nachricht: fd.get('nachricht'), gesendet: new Date().toISOString() };
+      const data = { quelle: 'Anfrageformular', leistungen: fd.getAll('leistung'), objekt: fd.get('objekt') || '', vorhaben: fd.get('vorhaben') || '', plz: fd.get('plz') || '', zeitraum: fd.get('zeitraum') || '', name: fd.get('name'), telefon: fd.get('telefon'), email: fd.get('email'), nachricht: fd.get('nachricht'), datenschutz: true };
       submit.disabled = true; form.classList.add('is-sending');
       const ok = await sendLead(data, $('#f-website').value);
       submit.disabled = false; form.classList.remove('is-sending');
-      if (!ok) { err(steps[cur], 'Das hat leider nicht geklappt. Bitte rufen Sie uns an: 04402 5959800.'); return; }
+      if (!ok) { err(steps[cur], 'Das hat leider nicht geklappt. Bitte rufen Sie uns an (04402 5959800) oder schreiben Sie an info@mem-rastede.de.'); return; }
       steps.forEach((s) => (s.hidden = true)); nav.hidden = true; bar.hidden = true;
       const first = String(data.name).trim().split(/\s+/)[0];
       $('#f-done-name').textContent = first ? ', ' + first : '';
