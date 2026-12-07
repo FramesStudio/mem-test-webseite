@@ -2,7 +2,9 @@
 
 Entwurf für den Relaunch von mem-rastede.de.
 
-**Hier ansehen:** https://framesstudio.github.io/mem-test-webseite/
+**Hier ansehen:** https://mem-test-webseite.vercel.app/
+
+(Zweite Adresse, gleicher Stand: https://framesstudio.github.io/mem-test-webseite/)
 
 ## Hinweise zum Entwurf
 
