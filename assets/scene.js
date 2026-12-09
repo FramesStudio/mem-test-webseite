@@ -248,8 +248,10 @@ function glowTexture() {
 const fail = (e) => { if (e) console.warn('[mem:gl]', e); root.classList.add('no-gl'); dispatchEvent(new CustomEvent('mem:gl-fail')); };
 
 /* ============================ Bühne 1: Solarfeld & Modul ============================ */
-function createStage(canvas) {
+function createStage(canvas, opts = {}) {
   if (!canvas) return null;
+  // Tür-Modus (Startseite): kein Scrollen, Sonnenaufgang per Hover, gezeichnet wird nur der sichtbare Teil der Tür
+  const door = opts.door || null;
   const renderer = makeRenderer(canvas);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 2500);
@@ -272,7 +274,8 @@ function createStage(canvas) {
   const mob = isMobile();
   const COLS = mob ? 56 : 92, ROWS = mob ? 16 : 21;
   const panelGeo = new THREE.BoxGeometry(1.0, 0.035, 1.7);
-  const fieldMat = new THREE.ShaderMaterial({ uniforms: { ...Uenv, uFrame: { value: 1 }, uGlow: { value: 0 }, uAlpha: { value: 1 }, uFog: { value: 1 } }, vertexShader: PANEL_VS, fragmentShader: SKY + PANEL_FS });
+  const sweepU = { uSweep: { value: 0 }, uSweepOn: { value: 0 } };
+  const fieldMat = new THREE.ShaderMaterial({ uniforms: { ...Uenv, ...sweepU, uFrame: { value: 1 }, uGlow: { value: 0 }, uAlpha: { value: 1 }, uFog: { value: 1 } }, vertexShader: PANEL_VS, fragmentShader: SKY + PANEL_FS });
   const count = COLS * ROWS * 2;
   const field = new THREE.InstancedMesh(panelGeo, fieldMat, count);
   const seeds = new Float32Array(count);
@@ -359,6 +362,7 @@ function createStage(canvas) {
   let labelRects = [];
   const pin = $('.module__pin');
   const measureLabels = () => {
+    if (!pin) return;
     const pr = pin.getBoundingClientRect();
     labelRects = labelEls.map((li) => { const r = li.getBoundingClientRect(); return { x: r.left - pr.left, y: r.top - pr.top + 9 }; });
   };
@@ -375,6 +379,8 @@ function createStage(canvas) {
   const sunDir = new THREE.Vector3();
 
   let sunSent = false;
+  let doorHover = false, sweepAt = -10, autoRise = false;
+  if (door) addEventListener('mem:door', (e) => { const h = e.detail === 'pv'; if (h && !doorHover) sweepAt = memNow() / 1000; doorHover = h; });
   let Q = 0, M = 0, I = reduced ? 1 : 0, introAt = null, px = 0, py = 0, tpx = 0, tpy = 0, shown = true, hidden = false, activeLayer = -1, lastOpacity = 1;
   const startIntro = () => { if (introAt == null) introAt = performance.now() / 1000; };
   if (window.__memIntro) startIntro();
@@ -383,8 +389,8 @@ function createStage(canvas) {
 
   let W = 0, H = 0;
   const resize = () => {
-    const w = innerWidth, h = innerHeight;
-    if (w === W && Math.abs(h - H) < 120 && W) return;
+    const w = door ? canvas.clientWidth || innerWidth : innerWidth, h = door ? canvas.clientHeight || innerHeight : innerHeight;
+    if (w === W && Math.abs(h - H) < (door ? 2 : 120) && W) return;
     W = w; H = h; renderer.setSize(w, h, false); camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 52 : 38; camera.updateProjectionMatrix(); sunSent = false;
     measureLabels();
@@ -395,25 +401,41 @@ function createStage(canvas) {
   document.fonts && document.fonts.ready.then(() => setTimeout(measureLabels, 50));
 
   function update(dt, t) {
-    const hr = heroEl.getBoundingClientRect(), mr = modEl.getBoundingClientRect(), vh = innerHeight;
-    if (mr.bottom <= 0) { if (shown) { canvas.style.visibility = 'hidden'; shown = false; } return; }
-    if (!shown) { canvas.style.visibility = ''; shown = true; resize(); }
-    const q = reduced ? 0 : clamp(-hr.top / Math.max(1, mr.top - hr.top));
-    const m = reduced ? 0 : clamp(-mr.top / Math.max(1, mr.height - vh));
+    let clip = null, q = 0, m = 0;
+    if (door) {
+      const cr = canvas.getBoundingClientRect(), dr = door.getBoundingClientRect();
+      const x0 = Math.max(cr.left, dr.left), x1 = Math.min(cr.right, dr.right), y0 = Math.max(cr.top, dr.top, 0), y1 = Math.min(cr.bottom, dr.bottom, innerHeight);
+      if (x1 - x0 < 1 || y1 - y0 < 1) return;
+      resize();
+      clip = [x0 - cr.left, cr.bottom - y1, x1 - x0, y1 - y0];
+    } else {
+      const hr = heroEl.getBoundingClientRect(), mr = modEl.getBoundingClientRect(), vh = innerHeight;
+      if (mr.bottom <= 0) { if (shown) { canvas.style.visibility = 'hidden'; shown = false; } return; }
+      if (!shown) { canvas.style.visibility = ''; shown = true; resize(); }
+      q = reduced ? 0 : clamp(-hr.top / Math.max(1, mr.top - hr.top));
+      m = reduced ? 0 : clamp(-mr.top / Math.max(1, mr.height - vh));
+    }
     const k = reduced || window.__memSnap ? 1 : 1 - Math.pow(1 - CFG.smooth, dt * 60);
     Q += (q - Q) * k; M += (m - M) * k;
     if (Math.abs(q - Q) < 1e-4) Q = q;
     if (Math.abs(m - M) < 1e-4) M = m;
-    if (introAt != null && !reduced) I = clamp((t - introAt) / CFG.sunRise);
+    if (door) {
+      // Ruhe: Sonne halb über dem Horizont. Hover: ganz hinauf, Lichtband läuft übers Feld
+      if (!reduced && !autoRise && introAt != null && !matchMedia('(hover: hover)').matches && t - introAt > 1.2) { autoRise = true; doorHover = true; sweepAt = t; }
+      const target = introAt == null ? 0 : doorHover ? 1 : 0.3;
+      if (reduced || window.__memSnap) I = target; else { const d = target - I, st = dt * (doorHover ? 0.55 : 0.4); I += Math.abs(d) <= st ? d : Math.sign(d) * st; }
+      const sw = (t - sweepAt) / 2.2;
+      sweepU.uSweep.value = -1 + sw * 3; sweepU.uSweepOn.value = !reduced && sw >= 0 && sw < 1 ? Math.sin(sw * Math.PI) : 0;
+    } else if (introAt != null && !reduced) I = clamp((t - introAt) / CFG.sunRise);
     px += (tpx - px) * (1 - Math.pow(1 - 0.05, dt * 60)); py += (tpy - py) * (1 - Math.pow(1 - 0.05, dt * 60));
 
     // Sonne
     timeU.value = t;
     const el = lerp(CFG.sunStart, CFG.sunEnd, easeOut(I)) + Q * 0.03;
     const portrait = innerWidth / innerHeight < 0.8;
-    sunDir.set(portrait ? 0.07 : CFG.sunX, 0, -1).normalize().multiplyScalar(Math.sqrt(1 - el * el)); sunDir.y = el; sunDir.normalize();
+    sunDir.set(portrait ? 0.07 : door ? -0.2 : CFG.sunX, 0, -1).normalize().multiplyScalar(Math.sqrt(1 - el * el)); sunDir.y = el; sunDir.normalize();
     sunU.value.copy(sunDir);
-    if (!sunSent && t > 1.5 && (I >= 1 || reduced) && Q < 0.002) { sunSent = true; tmpS.copy(sunDir).multiplyScalar(600).add(camera.position).project(camera); window.__memSunPx = { x: tmpS.x * 0.5 + 0.5, y: -tmpS.y * 0.5 + 0.5, r: Math.tan(CFG.sunR) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.5, w: innerWidth, h: innerHeight }; dispatchEvent(new CustomEvent('mem:sun')); }
+    if (!door && !sunSent && t > 1.5 && (I >= 1 || reduced) && Q < 0.002) { sunSent = true; tmpS.copy(sunDir).multiplyScalar(600).add(camera.position).project(camera); window.__memSunPx = { x: tmpS.x * 0.5 + 0.5, y: -tmpS.y * 0.5 + 0.5, r: Math.tan(CFG.sunR) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.5, w: innerWidth, h: innerHeight }; dispatchEvent(new CustomEvent('mem:sun')); }
     dayU.value = sstep(-0.05, 0.05, el);
     sunLight.position.copy(sunDir).multiplyScalar(50).add(MC); sunLight.target.position.copy(MC);
     sunLight.intensity = 0.4 + 1.4 * dayU.value;
@@ -438,7 +460,7 @@ function createStage(canvas) {
     Uenv.uDim.value = lerp(1, 0.2, sstep(0.04, 0.32, M));
 
     // Modul heben, drehen, zerlegen
-    const active = M > 0.002;
+    const active = !door && M > 0.002;
     if (active !== hidden) {
       hidden = active;
       field.setMatrixAt(hidIndex, active ? new THREE.Matrix4().makeScale(0, 0, 0) : hidMatrix);
@@ -483,7 +505,7 @@ function createStage(canvas) {
         L.l.style.opacity = o; L.c.style.opacity = o;
         L.l.classList.toggle('is-active', n === idx); L.c.classList.toggle('is-active', n === idx);
       });
-    } else if (activeLayer !== -2 && !reduced) {
+    } else if (!door && activeLayer !== -2 && !reduced) {
       activeLayer = -2; labelEls.forEach((li) => (li.style.opacity = 0)); leaders.forEach((L) => { L.l.style.opacity = 0; L.c.style.opacity = 0; });
     }
 
@@ -491,6 +513,7 @@ function createStage(canvas) {
     const op = 1 - sstep(0.93, 0.995, M);
     if (Math.abs(op - lastOpacity) > 0.002) { canvas.style.opacity = op.toFixed(3); lastOpacity = op; }
     if (op <= 0.001) return;
+    if (clip) { renderer.setScissorTest(true); renderer.setScissor(clip[0], clip[1], clip[2], clip[3]); }
     renderer.render(scene, camera);
   }
   return { update };
@@ -777,7 +800,7 @@ function createHouse(canvas) {
     { cam: orbit(1.6, 2.4, 1.0, 30, 22, 33), hit: V(-0.4, 5.0, 2.3), hl: ['pv'], flows: { pv: 1 }, tags: [['Solarmodule', V(-0.8, 5.8, 1.9)], ['Leitung zum Wechselrichter', V(5.1, 2.3, 4.1)]] },
     { cam: orbit(3.7, 0.7, -3.0, 12, 30, 12), hit: V(4.25, 0.95, -3.4), hl: ['battery', 'inverter'], flows: { solar: 1, batt: 1, board: 0.5 }, lid: 1, tags: [['Stromspeicher', V(4.4, 2.05, -3.45), 'bat'], ['Wechselrichter', V(3.1, 1.85, -3.6)]] },
     { cam: orbit(6.3, 0.8, 1.5, 62, 17, 13.5), hit: V(5.12, 1.05, 1.6), hl: ['wallbox', 'car'], flows: { ev: 1, cable: 1 }, lid: 1, tags: [['Wallbox', V(5.1, 1.45, 1.6)], ['E-Auto lädt', V(7.65, 1.75, 0.6)]] },
-    { cam: orbit(2.2, 0.6, -2.4, 30, 38, 12), hit: V(2.84, 0.85, -2.2), hl: ['meter', 'wiring'], flows: { wires: 1, board: 0.6 }, lid: 1, tags: [['Zählerschrank', V(2.82, 1.5, -2.2)], ['Steckdosen & Schalter', V(-1.2, 0.62, -3.7)]] },
+    { cam: orbit(2.2, 0.6, -2.4, 30, 38, 12), hit: V(2.84, 0.85, -2.2), hl: ['meter', 'wiring'], flows: { wires: 1, board: 0.6 }, lid: 1, tags: [['Zählerschrank', V(2.82, 1.5, -2.2)], ['Strom fürs ganze Haus', V(-1.2, 0.62, -3.7)]] },
     { cam: orbit(-1.3, 0.9, -0.2, -26, 36, 15.5), hit: V(-2.6, 2.15, -1.5), hl: ['lamps', 'knx', 'blinds'], flows: { light: 1 }, lights: 1, lid: 1, tags: [['Licht', V(-2.6, 2.55, -1.5)], ['KNX-Panel', V(-0.9, 1.32, -3.75)], ['Jalousie', V(-4.0, 1.5, 3.95)]] },
     { cam: orbit(2.8, 0.5, 4.0, 28, 34, 18), hit: V(3.75, 0.85, 2.85), hl: ['rack', 'fiber', 'ap'], flows: { fiber: 1, lan: 1 }, lid: 1, tags: [['Glasfaser-Hausanschluss', V(3.6, 0.75, 8.6)], ['Netzwerkschrank', V(3.75, 1.25, 2.55)], ['WLAN', V(0.2, 1.75, 0.6)]] },
   ];
@@ -1489,12 +1512,17 @@ void main(){
   let ok = false;
   try { const c = document.createElement('canvas'); ok = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (_) {}
   if (!ok) return fail();
+  // Seite: start = Startseite mit zwei Türen, pv = Photovoltaik, nb = Neubau (dort nur die Footer-Sonne, das Haus kommt aus neubau.js)
+  const page = root.dataset.page || 'pv';
   let stage = null, house = null, foot = null;
-  try { stage = createStage($('#stage-gl')); } catch (e) { console.warn('[mem:stage]', e); }
-  try { house = createHouse($('#house-gl')); } catch (e) { console.warn('[mem:house]', e); }
+  if (page === 'start') { try { stage = createStage($('#stage-gl'), { door: $('.door--pv') }); } catch (e) { console.warn('[mem:stage]', e); } }
+  if (page === 'pv') {
+    try { stage = createStage($('#stage-gl')); } catch (e) { console.warn('[mem:stage]', e); }
+    try { house = createHouse($('#house-gl')); } catch (e) { console.warn('[mem:house]', e); }
+  }
   try { foot = createFootSun($('#foot-sky')); } catch (e) { console.warn('[mem:foot]', e); }
-  if (!stage && !house) return fail();
-  if (stage) root.classList.add('gl'); else root.classList.add('no-gl');
+  if (page === 'pv' && !stage && !house) return fail();
+  if (stage || (page !== 'pv' && foot)) root.classList.add('gl'); else root.classList.add('no-gl');
   dispatchEvent(new CustomEvent('mem:layout'));
   let last = performance.now();
   const frame = (now) => {
@@ -1504,7 +1532,8 @@ void main(){
     try { foot && foot.update(dt, now / 1000); } catch (e) { console.warn('[mem:foot]', e); foot = null; }
   };
   const loop = (now) => { if (!document.hidden && window.__memClock == null) frame(now); requestAnimationFrame(loop); };
-  window.__memTick = (ms) => { window.__memClock = ms; frame(ms); };
+  (window.__memFrames = window.__memFrames || []).push(frame);
+  window.__memTick = (ms) => { window.__memClock = ms; window.__memFrames.forEach((f) => f(ms)); };
   requestAnimationFrame(loop);
   requestAnimationFrame(() => requestAnimationFrame(() => dispatchEvent(new CustomEvent('mem:gl-ready'))));
 })();

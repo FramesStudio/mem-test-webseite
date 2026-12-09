@@ -21,14 +21,18 @@
   else if (!reduced) root.classList.add('static');
   let lenis = null;
 
+  const page = root.dataset.page || 'pv';
   scene('loader', initLoader);
+  scene('via', initVia);
+  scene('doors', initDoors);
   scene('thread', initThread);
+  scene('foot-sun', initFootSun);
   scene('header', initHeader);
   scene('menu', initMenu);
   scene('anchors', initAnchors);
-  scene('quick', initQuick);
+  scene('ask', initAsk);
   scene('steps', initSteps);
-  scene('form', initForm);
+  scene('build', initBuild);
   scene('qbar', initQuickbar);
   if (motion) {
     scene('lenis', initLenis);
@@ -54,6 +58,17 @@
       window.__memIntro = true;
       dispatchEvent(new CustomEvent('mem:intro'));
     };
+    // Aus einem anderen Bereich gekommen: kein Logo-Intro, der Vorhang hebt sich, sobald die Szene steht
+    if (root.classList.contains('via')) {
+      el && el.remove();
+      let up = false;
+      const lift = () => { if (up) return; up = true; requestAnimationFrame(() => { root.classList.add('revealed'); finish(); }); };
+      addEventListener('mem:gl-ready', () => setTimeout(lift, 60), { once: true });
+      addEventListener('mem:nb-ready', () => setTimeout(lift, 60), { once: true });
+      addEventListener('mem:gl-fail', lift, { once: true });
+      setTimeout(lift, reduced ? 0 : 1100);
+      return;
+    }
     if (!el || reduced) { el && el.remove(); return finish(); }
     requestAnimationFrame(() => el.classList.add('is-on'));
     const t0 = performance.now();
@@ -95,7 +110,7 @@
       const hz = footSun.parentElement.getBoundingClientRect().bottom + scrollY - 1;
       let swingY = sy + (mob ? H * 0.12 : H * 0.22);
       // Desktop: die Linie biegt über der Schnellanfrage nach rechts ab, statt durch die Karte zu laufen
-      const qc = !mob && $('#qform');
+      const qc = !mob && $('.hero .ask');
       if (qc) { const r = qc.getBoundingClientRect(), top = r.top + scrollY - 24; if (r.right > sx) swingY = Math.min(swingY, Math.max(sy + 12, top)); }
       const segs = [
         [[sx, sy + 4], [sx, sy + (swingY - sy) * 0.75], [gx, sy + (swingY - sy) * 0.25], [gx, swingY]],
@@ -174,7 +189,8 @@
 
   /* ── Header: blendet beim Runterscrollen aus, hell über hellen Sektionen ── */
   function initHeader() {
-    const hdr = $('#hdr'), light = $$('[data-tone="light"]');
+    const hdr = $('#hdr'), secs = $$('[data-tone]');
+    if (!hdr) return;
     let lastY = scrollY, queued = false;
     const update = () => {
       queued = false;
@@ -186,15 +202,17 @@
       }
       lastY = y;
       let onLight = false;
-      light.forEach((s) => { const r = s.getBoundingClientRect(); if (r.top <= 40 && r.bottom >= 40) onLight = true; });
+      secs.forEach((s) => { const r = s.getBoundingClientRect(); if (r.top <= 40 && r.bottom >= 40) onLight = s.dataset.tone === 'light'; });
       hdr.classList.toggle('on-light', onLight);
     };
     addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('mem:tone', update);
     update();
   }
 
   function initMenu() {
     const btn = $('.burger'), menu = $('#menu');
+    if (!btn || !menu) return;
     const set = (open) => {
       btn.setAttribute('aria-expanded', open); menu.classList.toggle('is-open', open);
       menu.setAttribute('aria-hidden', !open); root.classList.toggle('menu-open', open);
@@ -222,9 +240,10 @@
     });
   }
   function prefill(value) {
-    const box = $$('input[name="leistung"]').find((i) => i.value === value);
+    const form = $('#anfrage [data-ask]'); if (!form) return;
+    const box = $$('input[name="leistung"]', form).find((i) => i.value === value);
     if (box) box.checked = true;
-    window.__memFormGo && window.__memFormGo(0);
+    form._go && form._go(0);
   }
 
   /* ── Versand beider Formulare: POST an CFG.formEndpoint, ohne Endpoint Demo-Modus ── */
@@ -252,69 +271,6 @@
     } catch (_) { return false; } finally { clearTimeout(timer); }
   }
 
-  /* ── Schnellanfrage im Hero: Bereich antippen, Name und Telefon oder E-Mail, fertig ── */
-  function initQuick() {
-    const form = $('#qform'); if (!form) return;
-    const steps = $$('.qstep', form), bars = $$('#q-prog i', form), count = $('#q-count');
-    const next = $('#q-next'), back = $('#q-back'), send = $('#q-send'), badge = $('#q-badge');
-    const boxes = $$('input[name="q-leistung"]', form), name = $('#q-name'), contact = $('#q-contact'), consent = $('#q-consent');
-    let cur = 0;
-    const err = (i, msg) => { $('.qerr', steps[i]).textContent = msg || ''; };
-    const show = (i, dir) => {
-      steps.forEach((st, k) => { const on = k === i; st.classList.toggle('is-off', !on); st.classList.toggle('is-enter', on && !reduced); st.style.setProperty('--dir', dir); });
-      bars.forEach((b, k) => b.classList.toggle('is-on', k <= i)); count.textContent = (i + 1) + '/2';
-      cur = i; $('.qstep__title', steps[i]).focus({ preventScroll: true });
-    };
-    const picked = () => boxes.filter((b) => b.checked).map((b) => b.value);
-    const parse = () => {
-      const v = contact.value.trim(), at = v.includes('@');
-      return { v, at, mail: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), tel: !at && /^[\d\s()+\/-]+$/.test(v) && v.replace(/\D/g, '').length >= 6 };
-    };
-    const check = () => {
-      const c = parse(), nameOk = name.value.trim().length > 1, reach = c.mail || c.tel;
-      name.setAttribute('aria-invalid', String(!nameOk)); contact.setAttribute('aria-invalid', String(nameOk && !reach));
-      let msg = '';
-      if (!nameOk) msg = 'Bitte geben Sie Ihren Namen an.';
-      else if (!reach) msg = c.at ? 'Die E-Mail-Adresse scheint unvollständig zu sein.' : 'Bitte hinterlassen Sie eine Telefonnummer oder E-Mail-Adresse.';
-      else if (!consent.checked) msg = 'Bitte bestätigen Sie den Hinweis zum Datenschutz.';
-      err(1, msg); return !msg;
-    };
-    form.addEventListener('change', (e) => {
-      if (e.target.name === 'q-leistung') { const n = picked().length; badge.textContent = n; badge.hidden = !n; if (n) err(0, ''); }
-      else if (cur === 1 && $('.qerr', steps[1]).textContent) check();
-    });
-    next.addEventListener('click', () => { if (!picked().length) { err(0, 'Bitte wählen Sie mindestens einen Bereich.'); return; } err(0, ''); show(1, 1); });
-    back.addEventListener('click', () => show(0, -1));
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (cur === 0) { next.click(); return; }
-      if (!check()) return;
-      const c = parse();
-      const data = { quelle: 'Schnellanfrage Startseite', leistungen: picked(), name: name.value.trim(), telefon: c.tel ? c.v : '', email: c.mail ? c.v : '', datenschutz: true };
-      send.disabled = true; form.classList.add('is-sending');
-      const ok = await sendLead(data, $('#q-website').value);
-      send.disabled = false; form.classList.remove('is-sending');
-      if (!ok) { err(1, 'Das hat leider nicht geklappt. Bitte rufen Sie uns an (04402 5959800) oder schreiben Sie an info@mem-rastede.de.'); return; }
-      steps.forEach((st) => { st.classList.add('is-off'); st.classList.remove('is-enter'); });
-      bars.forEach((b) => b.classList.add('is-on')); count.textContent = '✓';
-      const first = data.name.split(/\s+/)[0];
-      $('#q-done-name').textContent = first ? ', ' + first : '';
-      $('#q-demo').hidden = !!CFG.formEndpoint; $('#q-morep').style.visibility = 'hidden';
-      const done = $('#q-done'); done.hidden = false; done.classList.toggle('is-enter', !reduced);
-      $('#q-done-h').focus({ preventScroll: true });
-    });
-    // „Zum ausführlichen Formular" nimmt Auswahl, Name und Kontakt mit
-    $('#q-more').addEventListener('click', () => {
-      const vals = picked(), c = parse();
-      $$('input[name="leistung"]').forEach((i) => { if (vals.includes(i.value)) i.checked = true; });
-      if (name.value.trim()) $('#f-name').value = name.value.trim();
-      if (c.tel) $('#f-tel').value = c.v;
-      if (c.mail) $('#f-mail').value = c.v;
-      if (consent.checked) $('#f-consent').checked = true;
-      window.__memFormGo && window.__memFormGo(0);
-    });
-  }
-
   /* ── Leistungen: aktiver Schritt steuert das 3D-Modell ── */
   function initSteps() {
     const steps = $$('.step'); if (!steps.length) return;
@@ -335,7 +291,7 @@
     set(0);
     const sw = $('#light-switch');
     window.__memLights = true;
-    sw.addEventListener('click', () => {
+    if (sw) sw.addEventListener('click', () => {
       const on = sw.getAttribute('aria-pressed') !== 'true';
       sw.setAttribute('aria-pressed', String(on));
       $('.switch__txt', sw).textContent = on ? 'Licht im Modell: an' : 'Licht im Modell: aus';
@@ -344,68 +300,154 @@
     });
   }
 
-  /* ── Anfrageformular in drei Schritten ── */
-  function initForm() {
-    const form = $('#form'); if (!form) return;
-    const steps = $$('.fstep', form), prog = $$('.fprog__item', form), bar = $('.fprog', form);
-    const back = $('#f-back'), next = $('#f-next'), submit = $('#f-submit'), nav = $('#fnav');
-    let cur = 0;
-    const show = (i, dir = 1, focus = true) => {
-      steps.forEach((s, k) => { const on = k === i; s.hidden = !on; s.classList.toggle('is-enter', on && !reduced); s.style.setProperty('--dir', dir); });
-      prog.forEach((p, k) => { p.classList.toggle('is-on', k <= i); p.classList.toggle('is-cur', k === i); });
-      back.hidden = i === 0; next.hidden = i === steps.length - 1; submit.hidden = i !== steps.length - 1;
-      cur = i;
-      if (focus) { const t = $('.fstep__title', steps[i]); t && t.focus({ preventScroll: true }); }
-    };
-    window.__memFormGo = (i) => { if ($('#f-done').hidden) show(i, -1, false); };
-    const err = (fs, msg) => { $('.ferr', fs).textContent = msg || ''; };
-    const validate = (i) => {
-      const fs = steps[i];
-      if (i === 0) { const ok = $$('input[name="leistung"]:checked', fs).length > 0; err(fs, ok ? '' : 'Bitte wählen Sie mindestens einen Bereich aus.'); return ok; }
-      if (i === 1) {
-        const plz = $('#f-plz'), v = plz.value.trim(), ok = !v || /^\d{5}$/.test(v);
-        plz.setAttribute('aria-invalid', String(!ok)); err(fs, ok ? '' : 'Die Postleitzahl hat fünf Ziffern.'); return ok;
-      }
-      const name = $('#f-name'), tel = $('#f-tel'), mail = $('#f-mail');
-      const nameOk = name.value.trim().length > 1, telOk = tel.value.replace(/\D/g, '').length >= 6;
-      const mv = mail.value.trim(), mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mv), mailBad = mv && !mailOk;
-      const reach = telOk || mailOk, consent = $('#f-consent').checked;
-      name.setAttribute('aria-invalid', String(!nameOk));
-      mail.setAttribute('aria-invalid', String(!!mailBad || (!reach && !tel.value)));
-      tel.setAttribute('aria-invalid', String(!reach && !mv));
-      let msg = '';
-      if (!nameOk) msg = 'Bitte geben Sie Ihren Namen an.';
-      else if (mailBad) msg = 'Die E-Mail-Adresse scheint unvollständig zu sein.';
-      else if (!reach) msg = 'Bitte hinterlassen Sie eine Telefonnummer oder eine E-Mail-Adresse.';
-      else if (!consent) msg = 'Bitte bestätigen Sie den Hinweis zum Datenschutz.';
-      err(fs, msg); return !msg;
-    };
-    next.addEventListener('click', () => { if (validate(cur)) show(cur + 1, 1); });
-    back.addEventListener('click', () => show(cur - 1, -1));
-    form.addEventListener('change', () => { if ($('.ferr', steps[cur]).textContent) validate(cur); });
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (cur < steps.length - 1) { if (validate(cur)) show(cur + 1, 1); return; }
-      if (!validate(cur)) return;
-      const fd = new FormData(form);
-      const data = { quelle: 'Anfrageformular', leistungen: fd.getAll('leistung'), objekt: fd.get('objekt') || '', vorhaben: fd.get('vorhaben') || '', plz: fd.get('plz') || '', zeitraum: fd.get('zeitraum') || '', name: fd.get('name'), telefon: fd.get('telefon'), email: fd.get('email'), nachricht: fd.get('nachricht'), datenschutz: true };
-      submit.disabled = true; form.classList.add('is-sending');
-      const ok = await sendLead(data, $('#f-website').value);
-      submit.disabled = false; form.classList.remove('is-sending');
-      if (!ok) { err(steps[cur], 'Das hat leider nicht geklappt. Bitte rufen Sie uns an (04402 5959800) oder schreiben Sie an info@mem-rastede.de.'); return; }
-      steps.forEach((s) => (s.hidden = true)); nav.hidden = true; bar.hidden = true;
-      const first = String(data.name).trim().split(/\s+/)[0];
-      $('#f-done-name').textContent = first ? ', ' + first : '';
-      const sum = $('#f-sum'); sum.replaceChildren();
-      [...data.leistungen, data.objekt, data.vorhaben, data.plz].filter(Boolean).forEach((t) => { const li = document.createElement('li'); li.textContent = t; sum.appendChild(li); });
-      $('#f-demo').hidden = !!CFG.formEndpoint;
-      const done = $('#f-done'); done.hidden = false; done.classList.add('is-enter');
-      $('#f-done-h').focus({ preventScroll: true });
+  /* ── Anfrage in zwei Schritten (alle Formulare der Seite): Bereich antippen, dann Name und Kontakt ── */
+  function initAsk() {
+    $$('[data-ask]').forEach((form) => {
+      const steps = $$('.ask__step', form), bars = $$('.ask__prog i', form);
+      const next = $('[data-next]', form), back = $('[data-back]', form), send = $('[data-send]', form);
+      const boxes = $$('input[name="leistung"]', form), name = $('input[name="name"]', form), contact = $('input[name="kontakt"]', form);
+      const msg = $('textarea[name="nachricht"]', form), consent = $('input[name="datenschutz"]', form), trap = $('input[name="website"]', form);
+      const errEl = $('.ask__err', form), done = $('.ask__done', form), call = $('.ask__call', form);
+      let cur = 0;
+      const show = (i, dir, focus = true) => {
+        steps.forEach((st, k) => { const on = k === i; st.classList.toggle('is-off', !on); st.classList.toggle('is-enter', on && !reduced); st.style.setProperty('--dir', dir); st.disabled = !on; });
+        bars.forEach((b, k) => b.classList.toggle('is-on', k <= i));
+        cur = i; if (focus) $('.ask__title', steps[i]).focus({ preventScroll: true });
+      };
+      form._go = (i) => { if (done.hidden) show(i, -1, false); };
+      steps.forEach((st, k) => { st.disabled = k !== 0; });
+      const picked = () => boxes.filter((b) => b.checked).map((b) => b.value);
+      const parse = () => {
+        const v = contact.value.trim(), at = v.includes('@');
+        return { v, at, mail: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v), tel: !at && /^[\d\s()+\/-]+$/.test(v) && v.replace(/\D/g, '').length >= 6 };
+      };
+      const check = () => {
+        const c = parse(), nameOk = name.value.trim().length > 1, reach = c.mail || c.tel;
+        name.setAttribute('aria-invalid', String(!nameOk)); contact.setAttribute('aria-invalid', String(nameOk && !reach));
+        let m = '';
+        if (!nameOk) m = 'Bitte geben Sie Ihren Namen an.';
+        else if (!reach) m = c.at ? 'Die E-Mail-Adresse scheint unvollständig zu sein.' : 'Bitte hinterlassen Sie eine Telefonnummer oder E-Mail-Adresse.';
+        else if (!consent.checked) m = 'Bitte bestätigen Sie den Hinweis zum Datenschutz.';
+        errEl.textContent = m; return !m;
+      };
+      // Zahl der gewählten Bereiche am Button
+      const count = () => { const n = picked().length; next.dataset.count = n ? String(n) : ''; };
+      form.addEventListener('change', (e) => { if (e.target.name === 'leistung') count(); else if (cur === 1 && errEl.textContent) check(); });
+      next.addEventListener('click', () => show(1, 1));
+      back.addEventListener('click', () => show(0, -1));
+      // Enter im ersten Schritt führt weiter statt abzuschicken
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (cur === 0) { show(1, 1); return; }
+        if (!check()) return;
+        const c = parse();
+        const data = { quelle: form.dataset.quelle || 'Webseite', bereich: form.dataset.bereich || '', leistungen: picked(), name: name.value.trim(), telefon: c.tel ? c.v : '', email: c.mail ? c.v : '', nachricht: msg ? msg.value : '', datenschutz: true };
+        send.disabled = true; form.classList.add('is-sending');
+        const ok = await sendLead(data, trap ? trap.value : '');
+        send.disabled = false; form.classList.remove('is-sending');
+        if (!ok) { errEl.textContent = 'Das hat leider nicht geklappt. Bitte rufen Sie uns an (04402 5959800) oder schreiben Sie an anfragen@mem-rastede.de.'; return; }
+        steps.forEach((st) => { st.classList.add('is-off'); st.classList.remove('is-enter'); st.disabled = true; });
+        bars.forEach((b) => b.classList.add('is-on'));
+        const first = data.name.split(/\s+/)[0];
+        $('[data-first]', done).textContent = first ? ', ' + first : '';
+        $('[data-demo]', done).hidden = !!CFG.formEndpoint;
+        if (call) call.style.visibility = 'hidden';
+        done.hidden = false; done.classList.toggle('is-enter', !reduced);
+        $('.ask__thanks', done).focus({ preventScroll: true });
+      });
     });
   }
 
+  /* ── Wechsel zwischen Startseite und Bereichen: Vorhang im Farbton des Ziels, dann laden ── */
+  const TONE = { pv: '#07131E', nb: '#EDF2F5', start: '#07131E' };
+  function leaveTo(href, to, delay) {
+    try { sessionStorage.setItem('mem:via', to); } catch (_) {}
+    const veil = $('#veil');
+    if (reduced || !veil) { location.href = href; return; }
+    veil.style.background = TONE[to] || TONE.pv;
+    veil.classList.add('is-in');
+    setTimeout(() => { location.href = href; }, delay || 560);
+  }
+  function initVia() {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[data-via]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.closest('.doors')) return;
+      e.preventDefault();
+      if (a.dataset.via === page) { if (lenis) lenis.scrollTo(0, { duration: 1.6 }); else scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); return; }
+      leaveTo(a.href, a.dataset.via);
+    });
+    // Zurück-Taste (Seite aus dem Cache): Vorhang und Türen zurücksetzen
+    addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      const veil = $('#veil'); veil && veil.classList.remove('is-in');
+      const d = $('.doors'); if (d) { d.classList.remove('is-leaving'); $$('.door', d).forEach((x) => x.classList.remove('is-chosen')); dispatchEvent(new CustomEvent('mem:door', { detail: null })); }
+    });
+  }
+
+  /* ── Startseite: zwei Türen. Hover weckt die Szene dahinter, Klick öffnet die Tür ganz ── */
+  function initDoors() {
+    const wrap = $('.doors'); if (!wrap) return;
+    const doors = $$('.door', wrap), hov = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    // Kopfzeile der Startseite verschwindet unterhalb der Türen
+    let away = null; const onScroll = () => { const a = scrollY > innerHeight * 0.55; if (a !== away) { away = a; root.classList.toggle('start-away', a); } };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    let cur = null, leaving = false;
+    const set = (k) => { if (k === cur || leaving) return; cur = k; wrap.dataset.hover = k || ''; dispatchEvent(new CustomEvent('mem:door', { detail: k })); };
+    doors.forEach((d) => {
+      const k = d.dataset.door;
+      if (hov) { d.addEventListener('pointerenter', () => set(k)); d.addEventListener('pointerleave', () => set(null)); }
+      d.addEventListener('focus', () => set(k));
+      d.addEventListener('blur', () => { if (!hov) return; set(null); });
+      d.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        e.preventDefault(); if (leaving) return;
+        set(k); leaving = true;
+        wrap.classList.add('is-leaving'); d.classList.add('is-chosen');
+        if (lenis) lenis.stop();
+        if (reduced) return leaveTo(d.href, k);
+        setTimeout(() => leaveTo(d.href, k, 420), 820);
+      });
+    });
+  }
+
+  /* ── Neubau: Kapitel der Bauphasen folgen dem Scrollfortschritt ── */
+  function initBuild() {
+    const sec = $('#bauphasen'); if (!sec) return;
+    const chaps = $$('.chap', sec), rail = $$('.build__rail li', sec);
+    const C = (sec.dataset.chapters || '0.25,0.42,0.58,0.75,0.92').split(',').map(Number);
+    let cur = -2, dusk = null, queued = false;
+    const update = () => {
+      queued = false;
+      const r = sec.getBoundingClientRect(), end = r.bottom + scrollY - innerHeight;
+      const P = clamp(scrollY / Math.max(1, end));
+      // sichtbares Kapitel (nur nahe seiner Mitte) und erreichte Phase für die Leiste
+      let idx = -1, reached = -1;
+      C.forEach((c, i) => { if (Math.abs(P - c) <= 0.075 || (i === C.length - 1 && P > c)) idx = i; if (P >= c - 0.075) reached = i; });
+      const key = idx * 10 + reached;
+      if (key !== cur) {
+        cur = key;
+        chaps.forEach((el, i) => el.classList.toggle('is-on', i === idx));
+        rail.forEach((li, i) => { li.classList.toggle('is-on', i <= reached); li.classList.toggle('is-cur', i === idx); });
+      }
+      sec.style.setProperty('--p', clamp((P - C[0] + 0.07) / (C[C.length - 1] - C[0] + 0.07)).toFixed(4));
+      const d = P > C[C.length - 1] - 0.045;
+      if (d !== dusk) { dusk = d; sec.classList.toggle('is-dusk', d); root.classList.toggle('nb-dusk', d); sec.dataset.tone = d ? 'dark' : 'light'; dispatchEvent(new CustomEvent('mem:tone')); }
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+
+  /* ── Footer-Sonne ohne Energielinie: geht auf, sobald der Horizont im Bild ist ── */
+  function initFootSun() {
+    if ($('#thread')) return;
+    const s = $('#foot-sun'), h = s && s.parentElement; if (!h || !('IntersectionObserver' in window)) { s && s.classList.add('is-lit'); return; }
+    new IntersectionObserver((es) => es.forEach((e) => s.classList.toggle('is-lit', e.isIntersecting)), { threshold: 0.45 }).observe(h);
+  }
+
   function initQuickbar() {
-    const bar = $('#qbar'), hero = $('.hero'), contact = $('#anfrage');
+    const bar = $('#qbar'), hero = $('.hero, .nbhero'), contact = $('#anfrage');
+    if (!bar || !hero || !contact) return;
     const update = () => { const h = hero.getBoundingClientRect(), c = contact.getBoundingClientRect(); bar.classList.toggle('is-on', h.bottom < innerHeight * 0.4 && c.top > innerHeight * 0.6); };
     addEventListener('scroll', update, { passive: true }); update();
   }
@@ -447,10 +489,17 @@
     $$('[data-stagger]').forEach((el) => gsap.fromTo(el.children, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.08, clearProps: 'transform', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
   }
   function initHeroExit() {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '70% top', scrub: true } });
-    tl.fromTo('.hero__copy', { y: 0, opacity: 1 }, { y: -100, opacity: 0, ease: 'none', duration: 1 }, 0);
-    // Die Schnellanfrage bleibt lesbar, solange man in ihr tippt: am Handy gar nicht, am Desktop erst spät ausblenden
-    if (innerWidth >= 900) tl.fromTo('.qcard', { y: 0, opacity: 1 }, { y: -60, opacity: 0, ease: 'none', duration: 0.55 }, 0.45);
+    if ($('.hero')) {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '70% top', scrub: true } });
+      tl.fromTo('.hero__copy', { y: 0, opacity: 1 }, { y: -100, opacity: 0, ease: 'none', duration: 1 }, 0);
+      // Die Schnellanfrage bleibt lesbar, solange man in ihr tippt: am Handy gar nicht, am Desktop erst spät ausblenden
+      if (innerWidth >= 900 && $('.hero .ask')) tl.fromTo('.hero .ask', { y: 0, opacity: 1 }, { y: -60, opacity: 0, ease: 'none', duration: 0.55 }, 0.45);
+    }
+    if ($('.nbhero')) {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: '.nbhero', start: 'top top', end: '75% top', scrub: true } });
+      tl.fromTo('.nbhero__copy', { y: 0, opacity: 1 }, { y: -90, opacity: 0, ease: 'none', duration: 1 }, 0);
+      tl.fromTo('.nbhero__hint', { opacity: 1 }, { opacity: 0, ease: 'none', duration: 0.3 }, 0);
+    }
   }
   function initProcess() {
     const list = $('#proc'); if (!list) return;

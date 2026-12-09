@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="de" data-page="nb">
+<head>
+<meta charset="utf-8">
+<!-- Sicherheit: Die Seite darf nur eigene Dateien laden und ausführen. Formular-Backend bei connect-src eingetragen. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.mem-rastede.de; form-action 'self'; base-uri 'none'; object-src 'none'; manifest-src 'self'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elektroinstallation im Neubau · MEM Energy &amp; Technical Solutions · Rastede</title>
+<meta name="description" content="Elektroinstallation für Ihren Neubau vom Meisterbetrieb aus Rastede: Planung nach DIN 18015-2, Rohinstallation mit Leerrohren, Zählerschrank, Netzwerk nach EN 50173, Smart Home mit KNX.">
+<meta name="theme-color" content="#EDF2F5">
+<!-- Testseite: nicht in Suchmaschinen aufnehmen. Vor dem Livegang entfernen. -->
+<meta name="robots" content="noindex, nofollow">
+<script src="assets/boot.js"></script>
+<link rel="preload" href="fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/switzer-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/worlds.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Electrician","name":"MEM Energy & Technical Solutions GmbH","url":"https://www.mem-rastede.de/","telephone":"+49 4402 5959800","email":"anfragen@mem-rastede.de","foundingDate":"2020","address":{"@type":"PostalAddress","streetAddress":"Logemanns Damm 62","postalCode":"26180","addressLocality":"Rastede","addressCountry":"DE"},"areaServed":"Ammerland","sameAs":["https://www.instagram.com/mem_rastede_elektro/","https://www.facebook.com/p/MEM-Energy-Technical-Solutions-GmbH-100083493875074","https://de.linkedin.com/company/mem-energy-&-technical-solutions-gmbh"]}
+</script>
+</head>
+<body class="is-nb">
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<div class="veil" id="veil" aria-hidden="true"></div>
+
+<!-- MEM-Logo als Vektor nachgebaut (Sechseck, drei Ringe, dreifaches M). Original-SVG beim Livegang einsetzen. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="mem-mark">
+      <polygon class="hex" points="113.6 0 0 194.4 125 408.4 375 408.4 500 194.4 386.4 0"/>
+      <polygon class="r r1" pathLength="1" points="328.7 58.1 171.3 58.1 92.6 194.4 171.3 330.7 328.7 330.7 407.4 194.4"/>
+      <polygon class="r r2" pathLength="1" points="324.9 64.6 175.1 64.6 100.1 194.4 175.1 324.2 324.9 324.2 399.9 194.4"/>
+      <polygon class="r r3" pathLength="1" points="319.2 70.4 180.8 70.4 111.7 194.3 180.8 318.3 319.2 318.3 388.4 194.3"/>
+      <polyline class="m m1" pathLength="1" points="192 274 192 118 250 177 308 118 308 274"/>
+      <polyline class="m m2" pathLength="1" points="184.5 274 184.5 121 250 186 315.5 121 315.5 274"/>
+      <polyline class="m m3" pathLength="1" points="177 274 177 124 250 195 323 124 323 274"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="nb-stage" id="nb-stage" aria-hidden="true"><canvas id="nb-gl"></canvas><div class="nb-tags" id="nb-tags"></div></div>
+
+<div class="loader loader--paper" id="loader" aria-hidden="true">
+  <div class="loader__top"></div>
+  <div class="loader__bot"></div>
+  <div class="loader__line"></div>
+  <svg class="logo loader__mark" viewBox="0 0 500 408.4">
+    <polygon class="hex" points="113.6 0 0 194.4 125 408.4 375 408.4 500 194.4 386.4 0"/>
+    <polygon class="r r1" pathLength="1" points="328.7 58.1 171.3 58.1 92.6 194.4 171.3 330.7 328.7 330.7 407.4 194.4"/>
+    <polygon class="r r2" pathLength="1" points="324.9 64.6 175.1 64.6 100.1 194.4 175.1 324.2 324.9 324.2 399.9 194.4"/>
+    <polygon class="r r3" pathLength="1" points="319.2 70.4 180.8 70.4 111.7 194.3 180.8 318.3 319.2 318.3 388.4 194.3"/>
+    <polyline class="m m1" pathLength="1" points="192 274 192 118 250 177 308 118 308 274"/>
+    <polyline class="m m2" pathLength="1" points="184.5 274 184.5 121 250 186 315.5 121 315.5 274"/>
+    <polyline class="m m3" pathLength="1" points="177 274 177 124 250 195 323 124 323 274"/>
+  </svg>
+</div>
+
+<header class="hdr on-light" id="hdr">
+  <a href="index.html" class="brand" data-via="start" aria-label="MEM Energy &amp; Technical Solutions, zur Startseite">
+    <svg class="logo mark-color" viewBox="0 0 500 408.4" aria-hidden="true"><use href="#mem-mark"/></svg>
+    <span class="brand__txt"><b>MEM Energy</b>&amp; Technical Solutions</span>
+  </a>
+  <nav class="worlds" aria-label="Bereiche">
+    <a class="worlds__tab" href="photovoltaik.html" data-via="pv">Photovoltaik</a>
+    <a class="worlds__tab" href="neubau.html" data-via="nb" aria-current="page">Neubau</a>
+  </nav>
+  <nav class="nav" aria-label="Seitennavigation">
+    <a href="#bauphasen">Bauphasen</a>
+    <a href="#leistungen">Leistungen</a>
+    <a href="#ueber-uns">Über uns</a>
+  </nav>
+  <a class="btn btn--light hdr__cta" href="#anfrage">Neubau anfragen</a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menü öffnen</span></button>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <nav aria-label="Mobiles Menü">
+    <a href="#bauphasen">Bauphasen</a>
+    <a href="#leistungen">Leistungen</a>
+    <a href="#ueber-uns">Über uns</a>
+    <a href="#anfrage">Neubau anfragen</a>
+    <a href="photovoltaik.html" data-via="pv" class="menu__world">Zur Photovoltaik</a>
+  </nav>
+  <div class="menu__foot">
+    <span>Telefon</span>
+    <strong>04402 5959800</strong>
+    <span>Logemanns Damm 62, 26180 Rastede</span>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- ============ HERO: Grundriss zeichnet sich ============ -->
+  <section class="nbhero" id="top" data-tone="light" aria-labelledby="nb-h1">
+    <div class="wrap nbhero__in">
+      <div class="nbhero__copy">
+        <span class="kicker" data-hero-in style="--d:0">Elektroinstallation im Neubau</span>
+        <h1 class="h1 h1-in" id="nb-h1">
+          <span class="line"><span class="rv-m"><span class="rv-i" style="--w:0">Vom</span></span> <span class="rv-m"><span class="rv-i" style="--w:1">Grundriss</span></span></span>
+          <span class="line soft"><span class="rv-m"><span class="rv-i" style="--w:2">bis</span></span> <span class="rv-m"><span class="rv-i" style="--w:3">zum</span></span> <span class="rv-m"><span class="rv-i" style="--w:4">ersten</span></span> <span class="rv-m"><span class="rv-i" style="--w:5">Licht.</span></span></span>
+        </h1>
+        <p class="lead nbhero__lead" data-hero-in style="--d:2">Wir planen die Elektrik mit Ihnen, bevor die erste Wand steht, verlegen jede Leitung im Rohbau und übergeben Ihnen ein Haus, in dem jeder Schalter dort sitzt, wo Sie ihn brauchen.</p>
+        <div class="hero__ctas" data-hero-in style="--d:3">
+          <a class="btn btn--primary" href="#anfrage">Neubau anfragen <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+          <a class="btn btn--outline" href="#bauphasen">So entsteht die Elektrik</a>
+        </div>
+        <ul class="nbtrust" data-hero-in style="--d:4">
+          <li>Meisterbetrieb</li>
+          <li>Planung nach DIN 18015-2</li>
+          <li>Netzwerk nach EN 50173</li>
+        </ul>
+      </div>
+    </div>
+    <div class="nbhero__hint" aria-hidden="true"><span>Scrollen</span><i></i></div>
+  </section>
+
+  <!-- ============ BAUPHASEN: das Haus entsteht beim Scrollen ============ -->
+  <section class="build" id="bauphasen" data-tone="light" data-chapters="0.25,0.42,0.58,0.75,0.92" aria-label="Bauphasen der Elektroinstallation">
+    <div class="build__pin">
+      <div class="build__rail" aria-hidden="true">
+        <span class="build__track"><i class="build__bar"></i></span>
+        <ol>
+          <li>Planung</li>
+          <li>Rohinstallation</li>
+          <li>Zählerschrank</li>
+          <li>Netzwerk &amp; Licht</li>
+          <li>Übergabe</li>
+        </ol>
+      </div>
+      <div class="build__chaps">
+        <article class="chap" data-chap="0">
+          <div class="chap__meta"><span class="chap__n">01</span><span class="chap__when">Sobald der Grundriss steht</span></div>
+          <h2 class="chap__h">Planung</h2>
+          <p>Gemeinsam legen wir fest, wo Steckdosen, Schalter und Netzwerkdosen sitzen. Wir berechnen die Lasten der Stromkreise und erstellen die Schaltpläne.</p>
+          <ul class="chap__facts"><li>Stromkreise nach DIN 18015-2</li><li>Transparentes Angebot</li></ul>
+          <div class="chap__legend" aria-hidden="true"><span class="lg lg--o">Steckdose</span><span class="lg lg--s">Schalter</span><span class="lg lg--d">Netzwerk</span></div>
+        </article>
+        <article class="chap" data-chap="1">
+          <div class="chap__meta"><span class="chap__n">02</span><span class="chap__when">Im Rohbau, vor dem Putz</span></div>
+          <h2 class="chap__h">Rohinstallation</h2>
+          <p>Wir setzen die Dosen, verlegen Leerrohre und Leitungen. Alles läuft in festen Installationszonen, so weiß man auch Jahre später noch, wo man bohren darf.</p>
+          <ul class="chap__facts"><li>Komplett inklusive Leerrohre</li><li>Abgestimmt mit allen Gewerken</li></ul>
+        </article>
+        <article class="chap" data-chap="2">
+          <div class="chap__meta"><span class="chap__n">03</span><span class="chap__when">Das Herz der Anlage</span></div>
+          <h2 class="chap__h">Zählerschrank</h2>
+          <p>Hier laufen alle Leitungen zusammen. Wir bauen einen modernen Zählerschrank mit FI-Schutzschaltern auf, das Bad bekommt einen eigenen Personenschutz.</p>
+          <ul class="chap__facts"><li>Moderner Zählerschrank</li><li>FI-Schutzschalter</li></ul>
+        </article>
+        <article class="chap" data-chap="3">
+          <div class="chap__meta"><span class="chap__n">04</span><span class="chap__when">Daten und Licht in jedem Raum</span></div>
+          <h2 class="chap__h">Netzwerk &amp; Licht</h2>
+          <p>Netzwerkleitungen führen vom Netzwerkschrank in die Räume, die Glasfaser kommt bis ins Haus. Licht und Jalousien steuern Sie auf Wunsch mit KNX, per Taster oder App.</p>
+          <ul class="chap__facts"><li>Netzwerk nach EN 50173</li><li>Lichtkonzept mit KNX</li><li>Glasfaser bis ins Haus</li></ul>
+        </article>
+        <article class="chap" data-chap="4">
+          <div class="chap__meta"><span class="chap__n">05</span><span class="chap__when">Nach dem Maler, vor dem Einzug</span></div>
+          <h2 class="chap__h">Übergabe</h2>
+          <p>Schalter, Steckdosen und Leuchten sind montiert. Wir prüfen die Anlage, nehmen sie in Betrieb und übergeben Ihnen Schaltpläne und Netzwerkprotokoll. Dann heißt es: Licht an.</p>
+          <ul class="chap__facts"><li>Geprüft und dokumentiert</li><li>Schaltpläne &amp; Netzwerkprotokoll</li></ul>
+          <a class="btn btn--light chap__cta" href="#anfrage">Neubau anfragen <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LEISTUNGEN IM NEUBAU ============ -->
+  <section class="nbserv" id="leistungen" data-tone="light" aria-labelledby="nbs-h">
+    <div class="wrap">
+      <div class="nbserv__head">
+        <span class="kicker">Alles für Ihren Neubau</span>
+        <h2 class="h2" id="nbs-h" data-reveal>Was in Ihrem neuen Haus steckt. <span class="soft">Aus einer Hand geplant.</span></h2>
+      </div>
+      <ol class="svc" data-stagger>
+        <li class="svc__row">
+          <span class="svc__n">01</span>
+          <div class="svc__main"><h3>Elektroinstallation</h3><p>Lastberechnung, Schaltpläne und die komplette Installation inklusive Leerrohre. Für Einfamilienhäuser, Mehrfamilienhäuser und Gewerbebauten.</p></div>
+          <ul class="svc__tags"><li>DIN 18015-2</li><li>Leerrohre</li><li>Schaltpläne</li></ul>
+          <a class="svc__go" href="#anfrage" data-prefill="Elektroinstallation" aria-label="Elektroinstallation anfragen"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        </li>
+        <li class="svc__row">
+          <span class="svc__n">02</span>
+          <div class="svc__main"><h3>Zählerschrank &amp; Verteilung</h3><p>Ein moderner Zählerschrank mit FI-Schutzschaltern und eigenem Personenschutz für das Bad. Sauber beschriftet, damit Sie jeden Stromkreis finden.</p></div>
+          <ul class="svc__tags"><li>Zählerschrank</li><li>FI-Schutz</li></ul>
+          <a class="svc__go" href="#anfrage" data-prefill="Elektroinstallation" aria-label="Zählerschrank anfragen"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        </li>
+        <li class="svc__row">
+          <span class="svc__n">03</span>
+          <div class="svc__main"><h3>Netzwerk &amp; Glasfaser</h3><p>Planung und Installation nach EN 50173: Netzwerkdosen in den Räumen, Netzwerkschrank mit Patchpanel, WLAN und Glasfaser. Zur Übergabe gibt es ein Netzwerkprotokoll.</p></div>
+          <ul class="svc__tags"><li>EN 50173</li><li>WLAN</li><li>Glasfaser</li></ul>
+          <a class="svc__go" href="#anfrage" data-prefill="Netzwerk &amp; Glasfaser" aria-label="Netzwerk anfragen"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        </li>
+        <li class="svc__row">
+          <span class="svc__n">04</span>
+          <div class="svc__main"><h3>Smart Home &amp; KNX</h3><p>Licht, Jalousien und Heizung reagieren auf Uhrzeit, Wetter und auf Sie. Ein Lichtkonzept mit KNX, das sich später erweitern lässt.</p></div>
+          <ul class="svc__tags"><li>KNX</li><li>Lichtdesign</li><li>Jalousien</li></ul>
+          <a class="svc__go" href="#anfrage" data-prefill="Smart Home / KNX" aria-label="Smart Home anfragen"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        </li>
+        <li class="svc__row">
+          <span class="svc__n">05</span>
+          <div class="svc__main"><h3>Satellit &amp; TV</h3><p>Satellitenanlage und TV-Anschlüsse in den Räumen, in denen Sie sie haben möchten.</p></div>
+          <ul class="svc__tags"><li>Sat-Anlage</li><li>TV-Anschluss</li></ul>
+          <a class="svc__go" href="#anfrage" data-prefill="Elektroinstallation" aria-label="Satellitenanlage anfragen"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        </li>
+        <li class="svc__row">
+          <span class="svc__n">06</span>
+          <div class="svc__main"><h3>Bereit für Wallbox &amp; Solar</h3><p>Auf Wunsch legen wir die Leerrohre für Wallbox und Photovoltaik gleich mit. So lässt sich beides später ohne Stemmarbeiten nachrüsten.</p></div>
+          <ul class="svc__tags"><li>Wallbox</li><li>Photovoltaik</li></ul>
+          <a class="svc__go" href="#anfrage" data-prefill="Wallbox &amp; PV vorbereiten" aria-label="Wallbox und Photovoltaik vorbereiten"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ ÜBER UNS ============ -->
+  <section class="about" id="ueber-uns" aria-labelledby="about-h" data-tone="light">
+    <div class="wrap about__grid">
+      <div>
+        <span class="kicker">Über uns</span>
+        <h2 class="h2" id="about-h" data-reveal>Ein Meisterbetrieb aus Rastede.</h2>
+        <div class="about__text">
+          <p class="lead" data-fade>MEM Energy &amp; Technical Solutions plant und baut Elektroinstallationen für Wohn-, Gewerbe- und Industrieprojekte, im Ammerland, in der Umgebung und deutschlandweit.</p>
+          <p class="body" data-fade>Für einen reibungslosen Ablauf auf der Baustelle stimmen wir uns mit Architekt und den anderen Gewerken ab. Sie haben einen festen Ansprechpartner, von der Planung bis zur Übergabe.</p>
+        </div>
+        <div class="badges" data-stagger>
+          <div class="badge"><i><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M11 2l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V5z"/><path d="M7.6 11l2.4 2.4 4.4-4.6" stroke-linecap="round"/></svg></i><div><b>ISO 9001</b><span>zertifiziertes Unternehmen</span></div></div>
+          <div class="badge"><i><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="8" r="5"/><path d="M7.5 12.2L6 20l5-2.6 5 2.6-1.5-7.8"/></svg></i><div><b>Meisterbetrieb</b><span>Elektrotechnik</span></div></div>
+          <div class="badge"><i><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M11 20s-6.5-6-6.5-10.5a6.5 6.5 0 0 1 13 0C17.5 14 11 20 11 20z"/><circle cx="11" cy="9.5" r="2.2"/></svg></i><div><b>Rastede</b><span>Logemanns Damm 62</span></div></div>
+        </div>
+      </div>
+      <div class="team" data-fade>
+        <h3>Geschäftsführung</h3>
+        <ul class="team__lead">
+          <li><b>Michel Grobelny</b><span>Geschäftsführer Technik</span></li>
+          <li><b>Eduard Fitz</b><span>Geschäftsführer Vertrieb</span></li>
+          <li><b>Dr. Viktor Gerliz</b><span>Geschäftsführer Business</span></li>
+        </ul>
+        <h3 class="team__sub">Team</h3>
+        <ul>
+          <li><b>Kevin Keda</b><span>Projektleiter Technik</span></li>
+          <li><b>Waldemar Lang</b><span>Meister Elektroniker</span></li>
+          <li><b>Daniel Bonacker</b><span>Assistenz der Geschäftsleitung, IT</span></li>
+          <li><b>Thomas Tislin</b><span>Elektroniker</span></li>
+          <li><b>Jannes Grobelny</b><span>Elektronik</span></li>
+          <li><b>Dmitri Cara</b><span>Elektrohelfer</span></li>
+          <li><b>Tobias Deblitz</b><span>Auszubildender Elektronik</span></li>
+        </ul>
+        <div class="team__foot"><span>Wir bilden aus und suchen Verstärkung.</span><a class="link" href="https://www.mem-rastede.de/bewerbung-recruiting/" target="_blank" rel="noopener noreferrer">Jobs &amp; Ausbildung <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ANFRAGE ============ -->
+  <section class="contact" id="anfrage" aria-labelledby="contact-h" data-tone="light">
+    <div class="wrap contact__grid">
+      <div class="contact__intro">
+        <span class="kicker">Neubau anfragen</span>
+        <h2 class="h2" id="contact-h" data-reveal>Erzählen Sie uns von Ihrem Bauvorhaben.</h2>
+        <p class="lead">Am besten, sobald der Grundriss steht. Zwei kurze Schritte, unverbindlich. Wir melden uns persönlich bei Ihnen.</p>
+        <div class="direct">
+          <div class="direct__item"><span>Telefon</span><strong><a href="tel:+4944025959800">04402 5959800</a></strong></div>
+          <div class="direct__item"><span>E-Mail</span><strong><a href="mailto:anfragen@mem-rastede.de">anfragen@mem-rastede.de</a></strong></div>
+          <div class="direct__item"><span>Adresse</span><strong>Logemanns Damm 62<br>26180 Rastede</strong></div>
+          <div class="direct__item"><span>Erreichbar</span><div class="hours"><b>Mo bis Do</b><span>07:30 bis 17:00 Uhr</span><b>Freitag</b><span>07:30 bis 12:45 Uhr</span></div></div>
+        </div>
+      </div>
+
+      <form class="ask ask--big" data-ask data-bereich="Neubau" data-quelle="Neubau – Anfrage" novalidate aria-label="Anfrage Neubau">
+        <div class="ask__top"><span class="ask__tag">Anfrage Neubau</span><span class="ask__prog" aria-hidden="true"><i class="is-on"></i><i></i></span></div>
+        <div class="ask__stage">
+          <fieldset class="ask__step" data-step="0">
+            <legend class="ask__title" tabindex="-1">Was dürfen wir für Sie planen?</legend>
+            <p class="ask__hint">Antippen, was passt. Gern auch mehreres.</p>
+            <div class="ask__tiles">
+              <label class="atile"><input type="checkbox" name="leistung" value="Elektroinstallation"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="19" height="19" rx="5"/><circle cx="13" cy="13" r="5.6"/><circle cx="10.7" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="15.3" cy="13" r=".9" fill="currentColor" stroke="none"/></svg>Elektro&shy;installation</span></label>
+              <label class="atile"><input type="checkbox" name="leistung" value="Smart Home / KNX"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 12L13 4l9.5 8"/><path d="M6 10.5V22h14V10.5"/><path d="M10.5 16.5a3.5 3.5 0 0 1 5 0M8.6 14.4a6.2 6.2 0 0 1 8.8 0"/><circle cx="13" cy="19" r=".6" fill="currentColor"/></svg>Smart Home &amp; KNX</span></label>
+              <label class="atile"><input type="checkbox" name="leistung" value="Netzwerk &amp; Glasfaser"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="13" y="12" width="10" height="11" rx="1.5"/><path d="M16 15.5h4M16 18.5h4"/><path d="M2 21c4 0 5-4 7-9s3-8 7-8"/><path d="M2 17c3 0 4-3 5.5-6.5"/></svg>Netzwerk &amp; Glasfaser</span></label>
+              <label class="atile"><input type="checkbox" name="leistung" value="Wallbox &amp; PV vorbereiten"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="11" height="16" rx="2.5"/><path d="M10.5 7l-2 3.5h3l-2 3.5"/><path d="M15 15h3.5a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-8"/></svg>Wallbox &amp; Solar vorbereiten</span></label>
+            </div>
+            <div class="ask__act"><button type="button" class="btn btn--primary" data-next>Weiter <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+          </fieldset>
+          <fieldset class="ask__step is-off" data-step="1">
+            <legend class="ask__title" tabindex="-1">Wie erreichen wir Sie?</legend>
+            <p class="ask__hint">Telefon oder E-Mail genügt.</p>
+            <div class="afield"><input id="nb-name" name="name" autocomplete="name" placeholder=" " maxlength="80"><label for="nb-name">Ihr Name</label></div>
+            <div class="afield"><input id="nb-kontakt" name="kontakt" autocomplete="email" placeholder=" " maxlength="120"><label for="nb-kontakt">Telefon oder E-Mail</label></div>
+            <div class="afield afield--area"><textarea id="nb-msg" name="nachricht" rows="3" placeholder=" " maxlength="2000"></textarea><label for="nb-msg">Nachricht, zum Beispiel Baubeginn <span>(optional)</span></label></div>
+            <label class="aconsent" for="nb-consent"><input type="checkbox" id="nb-consent" name="datenschutz"><i aria-hidden="true"></i><span>Meine Angaben dürfen zur Bearbeitung der Anfrage gespeichert werden. <a href="https://www.mem-rastede.de/datenschutzerklaerung" target="_blank" rel="noopener noreferrer">Datenschutz</a></span></label>
+            <div class="hp" aria-hidden="true"><label for="nb-website">Website</label><input id="nb-website" name="website" tabindex="-1" autocomplete="off" maxlength="100"></div>
+            <p class="ask__err" role="alert" aria-live="polite"></p>
+            <div class="ask__act"><button type="button" class="ask__back" data-back aria-label="Zurück"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M15 8H2M7 3L2 8l5 5" stroke="currentColor" stroke-width="1.5"/></svg></button><button type="submit" class="btn btn--primary" data-send><span>Anfrage senden</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
+          </fieldset>
+          <div class="ask__done" hidden>
+            <div class="ask__check"><svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M7 15.5l5.5 5.5L23.5 9.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h3 class="ask__thanks" tabindex="-1">Danke<span data-first></span>.</h3>
+            <p>Ihre Anfrage ist bei uns angekommen. Wir melden uns persönlich bei Ihnen, telefonisch oder per E-Mail.</p>
+            <small data-demo hidden>Prototyp: Der Versand an MEM wird beim Livegang angebunden.</small>
+          </div>
+        </div>
+        <p class="ask__call">Lieber direkt sprechen? <a href="tel:+4944025959800">04402 5959800</a></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ BRÜCKE: zur Photovoltaik ============ -->
+  <section class="bridge bridge--pv" aria-labelledby="bridge-h" data-tone="dark">
+    <a class="bridge__in" href="photovoltaik.html" data-via="pv">
+      <span class="bridge__glow" aria-hidden="true"></span>
+      <span class="kicker">Gleich mitdenken</span>
+      <span class="bridge__h" id="bridge-h">Das neue Dach kann mehr. <em>Photovoltaik, Speicher und Wallbox.</em></span>
+      <span class="bridge__go">Zur Photovoltaik <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    </a>
+  </section>
+</main>
+
+<footer class="foot" data-tone="dark">
+  <div class="wrap foot__grid">
+    <div class="foot__brand">
+      <svg class="logo mark-white" viewBox="0 0 500 408.4" aria-hidden="true"><use href="#mem-mark"/></svg>
+      <p class="foot__claim">MEM Energy &amp; Technical Solutions GmbH</p>
+    </div>
+    <div>
+      <h4>Kontakt</h4>
+      <ul>
+        <li><a href="tel:+4944025959800">04402 5959800</a></li>
+        <li><a href="mailto:anfragen@mem-rastede.de">anfragen@mem-rastede.de</a></li>
+        <li>Logemanns Damm 62<br>26180 Rastede</li>
+        <li>Mo bis Do 07:30 bis 17:00<br>Fr 07:30 bis 12:45</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Bereiche</h4>
+      <ul>
+        <li><a href="photovoltaik.html" data-via="pv">Photovoltaik &amp; Speicher</a></li>
+        <li><a href="neubau.html" data-via="nb">Elektro im Neubau</a></li>
+        <li><a href="https://www.mem-rastede.de/e-installationen/" target="_blank" rel="noopener noreferrer">Sanierung &amp; Gewerbe</a></li>
+        <li><a href="https://www.mem-rastede.de/professionelles-kabelspleissen/" target="_blank" rel="noopener noreferrer">Glasfaser-Spleißen</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Unternehmen</h4>
+      <ul>
+        <li><a href="https://www.mem-rastede.de/referenzen/" target="_blank" rel="noopener noreferrer">Referenzen</a></li>
+        <li><a href="https://www.mem-rastede.de/bewerbung-recruiting/" target="_blank" rel="noopener noreferrer">Jobs &amp; Ausbildung</a></li>
+        <li><a href="https://www.mem-rastede.de/faq/" target="_blank" rel="noopener noreferrer">FAQ</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot__horizon"><canvas class="foot__sky" id="foot-sky" aria-hidden="true"></canvas><p>Saubere Energie <span>aus Rastede.</span></p><div class="foot__sun" id="foot-sun"></div></div>
+  <div class="wrap foot__legal">
+    <span>© 2026 MEM Energy &amp; Technical Solutions GmbH</span>
+    <nav aria-label="Rechtliches und Social Media">
+      <a href="https://www.mem-rastede.de/impressum" target="_blank" rel="noopener noreferrer">Impressum</a>
+      <a href="https://www.mem-rastede.de/datenschutzerklaerung" target="_blank" rel="noopener noreferrer">Datenschutz</a>
+      <a href="https://www.instagram.com/mem_rastede_elektro/" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://www.facebook.com/p/MEM-Energy-Technical-Solutions-GmbH-100083493875074" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a href="https://de.linkedin.com/company/mem-energy-&amp;-technical-solutions-gmbh" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="qbar" id="qbar">
+  <a class="btn btn--outline" href="tel:+4944025959800">Anrufen</a>
+  <a class="btn btn--primary" href="#anfrage">Neubau anfragen</a>
+</div>
+
+<!-- Bibliotheken lokal (geprüfte Originaldateien, siehe vendor/QUELLEN.md) -->
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis/lenis.min.js"></script>
+<script src="assets/app.js"></script>
+<script type="module" src="assets/scene.js"></script>
+<script type="module" src="assets/neubau.js"></script>
+</body>
+</html>

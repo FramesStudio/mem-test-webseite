@@ -1,35 +1,28 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-page="start">
 <head>
 <meta charset="utf-8">
-<!-- Sicherheit: Die Seite darf nur eigene Dateien laden und ausführen. Formular-Backend später bei connect-src ergänzen. -->
+<!-- Sicherheit: Die Seite darf nur eigene Dateien laden und ausführen. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://www.mem-rastede.de; form-action 'self'; base-uri 'none'; object-src 'none'; manifest-src 'self'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MEM Energy &amp; Technical Solutions · Rastede</title>
-<meta name="description" content="Meisterbetrieb aus Rastede für Elektroinstallation, Photovoltaik, Stromspeicher, E-Mobilität, Smart Home und Glasfaser. Für Privathaushalte, Gewerbe und Industrie.">
-<meta name="theme-color" content="#09131B">
+<title>MEM Energy &amp; Technical Solutions · Photovoltaik und Elektro im Neubau · Rastede</title>
+<meta name="description" content="Meisterbetrieb für Elektrotechnik aus Rastede: Photovoltaik mit Speicher und Wallbox sowie die komplette Elektroinstallation im Neubau. Für Wohnhäuser, Gewerbe und Industrie.">
+<meta name="theme-color" content="#07131E">
 <!-- Testseite: nicht in Suchmaschinen aufnehmen. Vor dem Livegang entfernen. -->
 <meta name="robots" content="noindex, nofollow">
 <script src="assets/boot.js"></script>
 <link rel="preload" href="fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/switzer-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/worlds.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Electrician","name":"MEM Energy & Technical Solutions GmbH","url":"https://www.mem-rastede.de/","telephone":"+49 4402 5959800","email":"info@mem-rastede.de","foundingDate":"2020","address":{"@type":"PostalAddress","streetAddress":"Logemanns Damm 62","postalCode":"26180","addressLocality":"Rastede","addressCountry":"DE"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday"],"opens":"07:30","closes":"17:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"07:30","closes":"12:45"}],"areaServed":"Ammerland","sameAs":["https://www.instagram.com/mem_rastede_elektro/","https://www.facebook.com/p/MEM-Energy-Technical-Solutions-GmbH-100083493875074","https://de.linkedin.com/company/mem-energy-&-technical-solutions-gmbh"]}
+{"@context":"https://schema.org","@type":"Electrician","name":"MEM Energy & Technical Solutions GmbH","url":"https://www.mem-rastede.de/","telephone":"+49 4402 5959800","email":"anfragen@mem-rastede.de","foundingDate":"2020","address":{"@type":"PostalAddress","streetAddress":"Logemanns Damm 62","postalCode":"26180","addressLocality":"Rastede","addressCountry":"DE"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday"],"opens":"07:30","closes":"17:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"07:30","closes":"12:45"}],"areaServed":"Ammerland","sameAs":["https://www.instagram.com/mem_rastede_elektro/","https://www.facebook.com/p/MEM-Energy-Technical-Solutions-GmbH-100083493875074","https://de.linkedin.com/company/mem-energy-&-technical-solutions-gmbh"]}
 </script>
 </head>
-<body>
+<body class="is-start">
 <a class="skip" href="#main">Zum Inhalt springen</a>
-<div class="thread" id="thread" aria-hidden="true">
-  <svg id="th-svg" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="th-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1000"><stop offset="0" stop-color="#8FD3F5"/></linearGradient></defs>
-    <path id="th-base"/><path id="th-line"/><g id="th-nodes"></g>
-    <circle id="th-halo" r="26" fill="url(#th-halo-g)" opacity=".9"/>
-    <circle id="th-head" r="5"/>
-    <defs><radialGradient id="th-halo-g"><stop offset="0" stop-color="#8FD3F5" stop-opacity=".85"/><stop offset=".35" stop-color="#5FC0F0" stop-opacity=".35"/><stop offset="1" stop-color="#5FC0F0" stop-opacity="0"/></radialGradient></defs>
-  </svg>
-</div>
+<div class="veil" id="veil" aria-hidden="true"></div>
 
 <!-- MEM-Logo als Vektor nachgebaut (Sechseck, drei Ringe, dreifaches M). Original-SVG beim Livegang einsetzen. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -46,8 +39,6 @@
   </defs>
 </svg>
 
-<div class="stage" id="stage" aria-hidden="true"><canvas id="stage-gl"></canvas></div>
-
 <div class="loader" id="loader" aria-hidden="true">
   <div class="loader__top"></div>
   <div class="loader__bot"></div>
@@ -63,363 +54,80 @@
   </svg>
 </div>
 
-<header class="hdr" id="hdr">
-  <a href="#top" class="brand" aria-label="MEM Energy &amp; Technical Solutions, zum Seitenanfang">
+<header class="shdr" id="shdr">
+  <span class="shdr__l">Meisterbetrieb für Elektrotechnik aus Rastede</span>
+  <a class="sbrand" href="#intro" aria-label="MEM Energy &amp; Technical Solutions, mehr über uns">
     <svg class="logo mark-color" viewBox="0 0 500 408.4" aria-hidden="true"><use href="#mem-mark"/></svg>
-    <span class="brand__txt"><b>MEM Energy</b>&amp; Technical Solutions</span>
+    <span><b>MEM Energy</b>&amp; Technical Solutions</span>
   </a>
-  <nav class="nav" aria-label="Hauptnavigation">
-    <a href="#photovoltaik">Photovoltaik</a>
-    <a href="#leistungen">Leistungen</a>
-    <a href="#ablauf">Ablauf</a>
-    <a href="#ueber-uns">Über uns</a>
-  </nav>
-  <a class="btn btn--light hdr__cta" href="#anfrage">Projekt anfragen</a>
-  <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menü öffnen</span></button>
+  <a class="shdr__r" href="tel:+4944025959800"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 2.2l1.5 3.3-1.6 1.2a8.6 8.6 0 0 0 3.8 3.8l1.2-1.6 3.3 1.5-.5 2.6c-.1.5-.5.8-1 .8C6.6 13.8 2.2 9.4 2.2 3.7c0-.5.3-.9.8-1z"/></svg>04402 5959800</a>
 </header>
-
-<div class="menu" id="menu" aria-hidden="true">
-  <nav aria-label="Mobiles Menü">
-    <a href="#photovoltaik">Photovoltaik</a>
-    <a href="#leistungen">Leistungen</a>
-    <a href="#ablauf">Ablauf</a>
-    <a href="#ueber-uns">Über uns</a>
-    <a href="#anfrage">Projekt anfragen</a>
-  </nav>
-  <div class="menu__foot">
-    <span>Telefon</span>
-    <strong>04402 5959800</strong>
-    <span>Logemanns Damm 62, 26180 Rastede</span>
-  </div>
-</div>
 
 <main id="main">
 
-  <!-- ============ HERO ============ -->
-  <section class="hero dark" id="top" data-tone="dark">
-    <div class="wrap hero__grid">
-      <div class="hero__copy">
-        <div class="trust" data-hero-in style="--d:0">
-          <span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.4l2.8 2.8 6.2-6.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Meisterbetrieb</span>
-          <span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.4l2.8 2.8 6.2-6.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>ISO 9001 zertifiziert</span>
-          <span><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.4l2.8 2.8 6.2-6.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>Aus Rastede</span>
-        </div>
-        <h1 class="h1 h1-in">
-          <span class="line"><span class="rv-m"><span class="rv-i" style="--w:0">Wir</span></span> <span class="rv-m"><span class="rv-i" style="--w:1">holen</span></span> <span class="rv-m"><span class="rv-i" style="--w:2">die</span></span> <span class="rv-m"><span class="rv-i" style="--w:3">Sonne</span></span></span>
-          <span class="line soft"><span class="rv-m"><span class="rv-i" style="--w:4">ins</span></span> <span class="rv-m"><span class="rv-i" style="--w:5">Haus.</span></span></span>
-        </h1>
-        <p class="lead hero__lead" data-hero-in style="--d:2">Saubere Energie vom Dach bis zur Steckdose: Photovoltaik, Stromspeicher, E-Mobilität und Elektroinstallation vom Meisterbetrieb aus Rastede.</p>
-        <div class="hero__ctas" data-hero-in style="--d:3">
-          <a class="btn btn--light" href="#leistungen">Leistungen ansehen</a>
-          <a class="btn btn--ghost" href="https://www.mem-rastede.de/konfigurator/" target="_blank" rel="noopener noreferrer">PV-Anlage konfigurieren</a>
-        </div>
-      </div>
-      <form class="qcard" id="qform" data-hero-in style="--d:4" novalidate aria-label="Schnellanfrage">
-        <div class="qcard__top"><span class="qcard__tag">Schnellanfrage</span><span class="qcard__prog" id="q-prog" aria-hidden="true"><i class="is-on"></i><i></i><b id="q-count">1/2</b></span></div>
-        <div class="qcard__stage">
-          <fieldset class="qstep" data-q="0">
-            <legend class="qstep__title" tabindex="-1">Was dürfen wir für Sie planen?</legend>
-            <p class="qstep__hint">Einfach antippen, auch mehreres.</p>
-            <div class="qtiles">
-            <label class="qtile"><input type="checkbox" name="q-leistung" value="Photovoltaik"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3.5-10h15L19 20z"/><path d="M8.8 15h11.6M13 10l-1.8 10M18 10l-1.8 10"/><circle cx="7" cy="5" r="2"/><path d="M7 1.2v.8M3.2 5h.8M4.4 2.4l.6.6"/></svg>Photovoltaik</span></label>
-            <label class="qtile"><input type="checkbox" name="q-leistung" value="Stromspeicher"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4" width="12" height="19" rx="2.5"/><path d="M10.5 2h5"/><path d="M10 18h6M10 14h6M10 10h6" stroke-linecap="round"/></svg>Speicher</span></label>
-            <label class="qtile"><input type="checkbox" name="q-leistung" value="E-Mobilität / Wallbox"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="11" height="16" rx="2.5"/><path d="M10.5 7l-2 3.5h3l-2 3.5"/><path d="M15 15h3.5a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-8"/></svg>Wallbox</span></label>
-            <label class="qtile"><input type="checkbox" name="q-leistung" value="Elektroinstallation"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="18" height="20" rx="2"/><path d="M4 10h18M4 17h18"/><path d="M8 5.5v3M11 5.5v3M14 5.5v3M17 5.5v3M8 12.5v3M11 12.5v3M14 12.5v3" stroke-linecap="round"/></svg>Elektro</span></label>
-            <label class="qtile"><input type="checkbox" name="q-leistung" value="Smart Home / KNX"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 12L13 4l9.5 8"/><path d="M6 10.5V22h14V10.5"/><path d="M10.5 16.5a3.5 3.5 0 0 1 5 0M8.6 14.4a6.2 6.2 0 0 1 8.8 0"/><circle cx="13" cy="19" r=".6" fill="currentColor"/></svg>Smart Home</span></label>
-            <label class="qtile"><input type="checkbox" name="q-leistung" value="Netzwerk &amp; Glasfaser"><span><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="13" y="12" width="10" height="11" rx="1.5"/><path d="M16 15.5h4M16 18.5h4"/><path d="M2 21c4 0 5-4 7-9s3-8 7-8"/><path d="M2 17c3 0 4-3 5.5-6.5"/></svg>Glasfaser</span></label>
-            </div>
-            <p class="qerr" role="alert" aria-live="polite"></p>
-            <div class="qact"><button type="button" class="btn btn--primary" id="q-next">Weiter <span class="qbadge" id="q-badge" hidden></span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
-          </fieldset>
-          <fieldset class="qstep is-off" data-q="1">
-            <legend class="qstep__title" tabindex="-1">Wie erreichen wir Sie?</legend>
-            <p class="qstep__hint">Wir melden uns persönlich bei Ihnen.</p>
-            <div class="qrow">
-              <div class="qfield"><input id="q-name" name="name" autocomplete="name" placeholder=" " maxlength="80" required><label for="q-name">Ihr Name</label></div>
-              <div class="qfield"><input id="q-contact" name="kontakt" autocomplete="tel" placeholder=" " maxlength="120" required><label for="q-contact">Telefon oder E-Mail</label></div>
-            </div>
-            <label class="qconsent" for="q-consent"><input type="checkbox" id="q-consent" name="datenschutz"><i aria-hidden="true"></i><span>Meine Angaben dürfen zur Bearbeitung der Anfrage gespeichert werden. <a href="https://www.mem-rastede.de/datenschutzerklaerung" target="_blank" rel="noopener noreferrer">Datenschutz</a></span></label>
-            <div class="hp" aria-hidden="true"><label for="q-website">Website</label><input id="q-website" name="website" tabindex="-1" autocomplete="off" maxlength="100"></div>
-            <p class="qerr" role="alert" aria-live="polite"></p>
-            <div class="qact"><button type="button" class="qback" id="q-back" aria-label="Zurück"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M15 8H2M7 3L2 8l5 5" stroke="currentColor" stroke-width="1.5"/></svg></button><button type="submit" class="btn btn--primary" id="q-send"><span>Anfrage senden</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></button></div>
-          </fieldset>
-          <div class="qdone" id="q-done" hidden>
-            <div class="qdone__check"><svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M7 15.5l5.5 5.5L23.5 9.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <h3 id="q-done-h" tabindex="-1">Danke<span id="q-done-name"></span>.</h3>
-            <p>Ihre Anfrage ist angekommen. Wir melden uns persönlich bei Ihnen, telefonisch oder per E-Mail.</p>
-            <small id="q-demo" hidden>Prototyp: Der Versand an MEM wird beim Livegang angebunden.</small>
-          </div>
-        </div>
-        <p class="qmore" id="q-morep">Lieber mit mehr Details? <a href="#anfrage" id="q-more">Zum ausführlichen Formular</a></p>
-      </form>
-    </div>
+  <!-- ============ ZWEI TÜREN ============ -->
+  <section class="doors" id="top" aria-label="Bereich wählen">
+    <a class="door door--pv" href="photovoltaik.html" data-door="pv" aria-label="Photovoltaik: Solaranlage, Stromspeicher und Wallbox. Bereich öffnen">
+      <canvas class="door__gl" id="stage-gl" aria-hidden="true"></canvas>
+      <span class="door__shade" aria-hidden="true"></span>
+      <span class="door__dim" aria-hidden="true"></span>
+      <span class="door__copy">
+        <span class="door__meta"><span class="door__n">01</span><i aria-hidden="true"></i><span class="door__kicker">Strom vom eigenen Dach</span></span>
+        <span class="door__title">Photovoltaik</span>
+        <span class="door__text">Solaranlage, Stromspeicher und Wallbox. Geplant und montiert vom Meisterbetrieb aus Rastede.</span>
+        <span class="door__cta"><i aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></i>Bereich öffnen</span>
+      </span>
+    </a>
+    <a class="door door--nb" href="neubau.html" data-door="nb" aria-label="Neubau: Elektroinstallation, Zählerschrank, Netzwerk und Smart Home. Bereich öffnen">
+      <canvas class="door__gl" id="nb-gl" aria-hidden="true"></canvas>
+      <span class="door__shade" aria-hidden="true"></span>
+      <span class="door__dim" aria-hidden="true"></span>
+      <span class="door__copy">
+        <span class="door__meta"><span class="door__n">02</span><i aria-hidden="true"></i><span class="door__kicker">Elektro für Ihr neues Zuhause</span></span>
+        <span class="door__title">Neubau</span>
+        <span class="door__text">Von der Planung bis zum ersten Licht: Elektroinstallation, Zählerschrank, Netzwerk und Smart Home.</span>
+        <span class="door__cta"><i aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></i>Bereich öffnen</span>
+      </span>
+    </a>
+    <span class="doors__scroll" aria-hidden="true"></span>
   </section>
 
-  <!-- ============ MANIFEST ============ -->
-  <section class="statement dark" id="manifest" aria-label="Wer wir sind" data-tone="dark" data-node="Anspruch">
-    <div class="wrap statement__in">
-      <p class="statement__text" data-fade><b>Unser Anspruch:</b> Strom, der sauber erzeugt, sicher gespeichert und sinnvoll genutzt wird. Als Meisterbetrieb planen und bauen wir die Technik dafür, für Wohnhäuser, Gewerbe und Industrie. Ein festes Team aus Rastede begleitet Sie von der ersten Beratung bis zur fertigen Anlage.</p>
+  <!-- ============ WER WIR SIND ============ -->
+  <section class="sintro" id="intro" data-tone="light" aria-labelledby="intro-h">
+    <div class="wrap">
+      <div class="sintro__grid">
+        <div>
+          <span class="kicker">MEM Energy &amp; Technical Solutions</span>
+          <h2 class="h2" id="intro-h" data-reveal>Strom vom Dach. Strom im Haus. <span class="soft">Aus einer Hand.</span></h2>
+        </div>
+        <div>
+          <p class="lead" data-fade>Wir sind ein Meisterbetrieb für Elektrotechnik aus Rastede. Wir planen und bauen Photovoltaikanlagen mit Speicher und Wallbox und übernehmen die komplette Elektroinstallation im Neubau, für Wohnhäuser, Gewerbe und Industrie.</p>
+        </div>
+      </div>
+      <div class="sgo" data-stagger>
+        <a class="sgo__pv" href="photovoltaik.html" data-via="pv">Zur Photovoltaik <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+        <a class="sgo__nb" href="neubau.html" data-via="nb">Zum Neubau <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a>
+      </div>
       <ul class="facts" data-stagger>
         <li><strong>Meisterbetrieb</strong><span>Elektrotechnik</span></li>
         <li><strong>ISO 9001</strong><span>zertifiziertes Unternehmen</span></li>
         <li><strong>Seit 2020</strong><span>in Rastede</span></li>
         <li><strong>Ammerland</strong><span>und deutschlandweit</span></li>
       </ul>
-    </div>
-  </section>
-
-  <!-- ============ PHOTOVOLTAIK – Explosionsansicht ============ -->
-  <section class="module dark" id="photovoltaik" aria-labelledby="pv-h" data-tone="dark" data-node="Photovoltaik">
-    <div class="module__pin">
-      <div class="module__copy">
-        <span class="kicker">Photovoltaik</span>
-        <h2 class="h2" id="pv-h" data-reveal>Hier wird aus Licht Strom.</h2>
-        <p class="body" data-fade>Ein modernes Glas-Glas-Modul: Die Solarzellen liegen geschützt zwischen zwei Glasscheiben. Wir legen Ihre Anlage so aus, dass Dach, Verbrauch und Technik zueinander passen, auch in zwanzig Jahren noch.</p>
+      <div class="also">
+        <b>Außerdem für Sie da:</b>
+        <a href="https://www.mem-rastede.de/e-installationen/" target="_blank" rel="noopener noreferrer">Sanierung &amp; Altbau</a>
+        <a href="https://www.mem-rastede.de/e-installationen/" target="_blank" rel="noopener noreferrer">Gewerbe &amp; Industrie</a>
+        <a href="https://www.mem-rastede.de/e-mobilitaet/" target="_blank" rel="noopener noreferrer">Ladeinfrastruktur</a>
+        <a href="https://www.mem-rastede.de/professionelles-kabelspleissen/" target="_blank" rel="noopener noreferrer">Glasfaser-Spleißen</a>
+        <a href="https://www.mem-rastede.de/e-installationen/" target="_blank" rel="noopener noreferrer">Gebäudemanagement</a>
       </div>
-      <svg class="module__leaders" id="leaders" aria-hidden="true"></svg>
-      <ol class="module__labels" id="layers">
-        <li><b>Frontglas</b><small>Gehärtetes Solarglas, hoch lichtdurchlässig. Schützt die Zellen vor Hagel und Wetter.</small></li>
-        <li><b>Verkapselung</b><small>Zwei Folien betten die Zellen von oben und unten ein und halten Feuchtigkeit fern.</small></li>
-        <li><b>Halbzellen</b><small>Wandeln Sonnenlicht in Gleichstrom um. Halbierte Zellen führen weniger Strom und verlieren dadurch weniger.</small></li>
-        <li><b>Rückglas</b><small>Eine zweite Glasscheibe statt Kunststofffolie. Formstabil, dicht und besonders langlebig.</small></li>
-        <li><b>Aluminiumrahmen</b><small>Gibt Stabilität und trägt die Montage auf dem Dach.</small></li>
-        <li><b>Anschlussdosen</b><small>Drei flache Dosen auf der Rückseite. Hier beginnt Ihr Stromkreis.</small></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- ============ LEISTUNGEN – Architekturmodell ============ -->
-  <section class="system" id="leistungen" aria-labelledby="sys-h" data-tone="light" data-node="Leistungen">
-    <div class="wrap system__head">
-      <div>
-        <span class="kicker">Unsere Leistungen</span>
-        <h2 class="h2" id="sys-h" data-reveal>So fließt die Energie durch Ihr Haus. <span class="soft">Alles aus einer Hand.</span></h2>
+      <div class="direct direct--row">
+        <div class="direct__item"><span>Telefon</span><strong><a href="tel:+4944025959800">04402 5959800</a></strong></div>
+        <div class="direct__item"><span>E-Mail</span><strong><a href="mailto:anfragen@mem-rastede.de">anfragen@mem-rastede.de</a></strong></div>
+        <div class="direct__item"><span>Adresse</span><strong>Logemanns Damm 62, 26180 Rastede</strong></div>
+        <div class="direct__item"><span>Erreichbar</span><div class="hours"><b>Mo bis Do</b><span>07:30 bis 17:00 Uhr</span><b>Freitag</b><span>07:30 bis 12:45 Uhr</span></div></div>
       </div>
-      <p class="body" data-fade>Scrollen Sie durch das Haus. Die leuchtenden Linien zeigen, wohin die Energie fließt, und zu jeder Leistung sehen Sie das Bauteil, um das es geht. Wir planen, installieren und warten die Technik für Ihr Zuhause oder Ihren Betrieb.</p>
-    </div>
-    <div class="system__grid">
-      <ol class="steps">
-        <li class="step" data-name="Photovoltaik" data-sub="Solarmodule auf dem Dach erzeugen Ihren eigenen Strom.">
-          <div class="step__card">
-          <div class="step__head"><span class="step__icon"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3.5-10h15L19 20z"/><path d="M8.8 15h11.6M13 10l-1.8 10M18 10l-1.8 10"/><circle cx="7" cy="5" r="2"/><path d="M7 1.2v.8M3.2 5h.8M4.4 2.4l.6.6"/></svg></span><span class="kicker">Solarenergie</span></div>
-          <h3>Photovoltaik</h3>
-          <p>Ihr Dach wird zum Kraftwerk. Wir planen die Anlage passend zu Dachfläche, Ausrichtung und Verbrauch und übernehmen Montage und Inbetriebnahme.</p>
-          <ul class="chips"><li>Dachanlagen</li><li>Gewerbedächer</li><li>Inbetriebnahme</li></ul>
-          <div class="step__links"><a class="link" href="#anfrage" data-prefill="Photovoltaik">Photovoltaik anfragen <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a><a class="link" href="https://www.mem-rastede.de/konfigurator/" target="_blank" rel="noopener noreferrer">Zum PV-Konfigurator</a></div>          </div>
-        </li>
-        <li class="step" data-name="Stromspeicher" data-sub="Speichert Solarstrom vom Tag für den Abend.">
-          <div class="step__card">
-          <div class="step__head"><span class="step__icon"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="4" width="12" height="19" rx="2.5"/><path d="M10.5 2h5"/><path d="M10 18h6M10 14h6M10 10h6" stroke-linecap="round"/></svg></span><span class="kicker">Solarenergie</span></div>
-          <h3>Stromspeicher</h3>
-          <p>Sonne am Tag, Strom am Abend. Ein Speicher hebt den Solarstrom für die Stunden auf, in denen Sie ihn brauchen, und macht Sie unabhängiger vom Netz.</p>
-          <ul class="chips"><li>Auslegung nach Verbrauch</li><li>Nachrüstung</li><li>Neuanlagen</li></ul>
-          <div class="step__links"><a class="link" href="#anfrage" data-prefill="Stromspeicher">Speicher anfragen <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></div>          </div>
-        </li>
-        <li class="step" data-name="E-Mobilität" data-sub="Die Wallbox lädt Ihr E-Auto in der eigenen Einfahrt.">
-          <div class="step__card">
-          <div class="step__head"><span class="step__icon"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="11" height="16" rx="2.5"/><path d="M10.5 7l-2 3.5h3l-2 3.5"/><path d="M15 15h3.5a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0v-8"/></svg></span><span class="kicker">E-Mobilität</span></div>
-          <h3>Wallbox &amp; Ladeinfrastruktur</h3>
-          <p>Laden für Zuhause, für Unternehmen und für öffentliche Einrichtungen. Wir installieren Wallboxen und Ladesäulen und binden sie sauber in die Elektrik ein, auf Wunsch mit Ihrem Solarstrom.</p>
-          <ul class="chips"><li>Laden für Zuhause</li><li>Laden für Unternehmen</li><li>Ladeinfrastruktur</li></ul>
-          <div class="step__links"><a class="link" href="#anfrage" data-prefill="E-Mobilität / Wallbox">Wallbox anfragen <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></div>          </div>
-        </li>
-        <li class="step" data-name="Elektroinstallation" data-sub="Zählerschrank, Leitungen, Steckdosen und Schalter.">
-          <div class="step__card">
-          <div class="step__head"><span class="step__icon"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="18" height="20" rx="2"/><path d="M4 10h18M4 17h18"/><path d="M8 5.5v3M11 5.5v3M14 5.5v3M17 5.5v3M8 12.5v3M11 12.5v3M14 12.5v3" stroke-linecap="round"/></svg></span><span class="kicker">E-Installationen</span></div>
-          <h3>Elektroinstallation</h3>
-          <p>Von der Steckdose bis zum Zählerschrank: sauber geplant, sicher installiert und dokumentiert. Im Neubau, bei der Altbausanierung und im Gewerbe.</p>
-          <ul class="chips"><li>Neubau</li><li>Altbausanierung</li><li>Zählerschrank</li><li>Gebäudemanagement</li><li>Satellitenanlagen</li></ul>
-          <div class="step__links"><a class="link" href="#anfrage" data-prefill="Elektroinstallation">Elektroinstallation anfragen <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></div>          </div>
-        </li>
-        <li class="step" data-name="Smart Home &amp; KNX" data-sub="Licht, Jalousien und Szenen per Panel oder App.">
-          <div class="step__card">
-          <div class="step__head"><span class="step__icon"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 12L13 4l9.5 8"/><path d="M6 10.5V22h14V10.5"/><path d="M10.5 16.5a3.5 3.5 0 0 1 5 0M8.6 14.4a6.2 6.2 0 0 1 8.8 0"/><circle cx="13" cy="19" r=".6" fill="currentColor"/></svg></span><span class="kicker">Smart Home</span></div>
-          <h3>Smart Home &amp; KNX</h3>
-          <p>Licht, Jalousien und Heizung reagieren auf Uhrzeit, Wetter und auf Sie. Wir planen KNX-Systeme und Lichtkonzepte, die sich später erweitern lassen.</p>
-          <button class="switch" type="button" id="light-switch" aria-pressed="true"><span class="switch__knob" aria-hidden="true"></span><span class="switch__txt">Licht im Modell: an</span></button>
-          <ul class="chips"><li>KNX &amp; Co.</li><li>Lichtdesign</li><li>Jalousiesteuerung</li></ul>
-          <div class="step__links"><a class="link" href="#anfrage" data-prefill="Smart Home / KNX">Smart Home anfragen <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></div>          </div>
-        </li>
-        <li class="step" data-name="Netzwerk &amp; Glasfaser" data-sub="Glasfaser vom Hausanschluss bis zum Netzwerkschrank.">
-          <div class="step__card">
-          <div class="step__head"><span class="step__icon"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="13" y="12" width="10" height="11" rx="1.5"/><path d="M16 15.5h4M16 18.5h4"/><path d="M2 21c4 0 5-4 7-9s3-8 7-8"/><path d="M2 17c3 0 4-3 5.5-6.5"/></svg></span><span class="kicker">Netzwerk &amp; Kommunikation</span></div>
-          <h3>Netzwerk &amp; Glasfaser</h3>
-          <p>Schnelles Netz im ganzen Gebäude. Wir verlegen Netzwerkleitungen, bauen Netzwerkschränke auf und spleißen Glasfaser bis zum Hausanschluss.</p>
-          <ul class="chips"><li>Glasfaser / LWL-Spleißen</li><li>Netzwerktechnik</li><li>WLAN</li></ul>
-          <div class="step__links"><a class="link" href="#anfrage" data-prefill="Netzwerk &amp; Glasfaser">Netzwerk anfragen <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></div>          </div>
-        </li>
-      </ol>
-      <div class="system__stage">
-        <div class="stage-night" id="stage-night" aria-hidden="true"></div>
-        <canvas id="house-gl" aria-hidden="true"></canvas>
-        <canvas class="stage-fx" id="stage-fx" aria-hidden="true"></canvas>
-        <svg class="beam" aria-hidden="true"><defs><linearGradient id="beam-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FD3F5"/><stop offset="1" stop-color="#4093B6"/></linearGradient><radialGradient id="pk-grad"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#B9E8FC"/><stop offset=".7" stop-color="#5FC0F0" stop-opacity=".55"/><stop offset="1" stop-color="#5FC0F0" stop-opacity="0"/></radialGradient></defs><line id="beam-line" x1="0" y1="0" x2="0" y2="0"/><circle id="beam-hit" cx="0" cy="0" r="10"/><circle id="beam-pk" cx="0" cy="0" r="22" fill="url(#pk-grad)"/></svg>
-        <div class="stage-sun" id="stage-sun" aria-hidden="true">
-          <svg class="stage-sun__rays" viewBox="-100 -100 200 200"><defs><linearGradient id="ray-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4AA6D8" stop-opacity="0"/><stop offset=".6" stop-color="#4AA6D8" stop-opacity=".55"/><stop offset="1" stop-color="#5FC0F0" stop-opacity="1"/></linearGradient><path id="sray" d="M-6 -42 L0 -98 L6 -42 Z" fill="url(#ray-g)"/><path id="sray2" d="M-4 -42 L0 -76 L4 -42 Z" fill="url(#ray-g)"/></defs><g><use href="#sray" transform="rotate(0.0)"/><use href="#sray2" transform="rotate(22.5)"/><use href="#sray" transform="rotate(45.0)"/><use href="#sray2" transform="rotate(67.5)"/><use href="#sray" transform="rotate(90.0)"/><use href="#sray2" transform="rotate(112.5)"/><use href="#sray" transform="rotate(135.0)"/><use href="#sray2" transform="rotate(157.5)"/><use href="#sray" transform="rotate(180.0)"/><use href="#sray2" transform="rotate(202.5)"/><use href="#sray" transform="rotate(225.0)"/><use href="#sray2" transform="rotate(247.5)"/><use href="#sray" transform="rotate(270.0)"/><use href="#sray2" transform="rotate(292.5)"/><use href="#sray" transform="rotate(315.0)"/><use href="#sray2" transform="rotate(337.5)"/></g></svg>
-          <i class="stage-sun__halo"></i><i class="stage-sun__disc"></i>
-        </div>
-        <div class="tags" id="tags" aria-hidden="true"></div>
-        <div class="caption" aria-live="polite">
-          <div class="caption__txt"><i class="caption__bar" aria-hidden="true"></i><span class="caption__name" id="cap-name">Photovoltaik</span><span class="caption__sub" id="cap-sub">Solarmodule auf dem Dach erzeugen Ihren eigenen Strom.</span></div>
-          <div class="caption__dots" id="cap-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ ABLAUF ============ -->
-  <section class="process dark" id="ablauf" aria-labelledby="proc-h" data-tone="dark" data-node="Ablauf">
-    <div class="wrap">
-      <div class="process__head">
-        <span class="kicker">So arbeiten wir</span>
-        <h2 class="h2" id="proc-h" data-reveal>In vier Schritten zu Ihrer fertigen Anlage.</h2>
-      </div>
-      <ol class="proc" id="proc">
-        <li class="proc__line" aria-hidden="true"><i></i><b></b></li>
-        <li><span class="proc__n">1</span><h3>Anfrage</h3><p>Sie schildern Ihr Vorhaben, über das Formular unten oder am Telefon.</p></li>
-        <li><span class="proc__n">2</span><h3>Beratung vor Ort</h3><p>Als Rasteder Betrieb sind wir in Ihrer Nähe und kommen auch kurzfristig vorbei.</p></li>
-        <li><span class="proc__n">3</span><h3>Planung &amp; Kosten</h3><p>Sie bekommen eine detaillierte Planung und eine transparente, planungssichere Kostenaufstellung.</p></li>
-        <li><span class="proc__n">4</span><h3>Umsetzung</h3><p>Wir installieren und nehmen in Betrieb. Für weitere Gewerke arbeiten wir mit festen Partnerbetrieben.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- ============ ÜBER UNS ============ -->
-  <section class="about" id="ueber-uns" aria-labelledby="about-h" data-tone="light" data-node="Über uns">
-    <div class="wrap about__grid">
-      <div>
-        <span class="kicker">Über uns</span>
-        <h2 class="h2" id="about-h" data-reveal>Ein Meisterbetrieb aus Rastede.</h2>
-        <div class="about__text">
-          <p class="lead" data-fade>MEM Energy &amp; Technical Solutions ist Ihr Partner für Elektroinstallation, Photovoltaik, E-Mobilität, Netzwerk- und Gebäudetechnik. Wir arbeiten für Wohn-, Gewerbe- und Industrieprojekte im Ammerland, in der Umgebung und deutschlandweit.</p>
-          <p class="body" data-fade>Jedes Projekt ist anders. Deshalb entwickeln wir Lösungen gemeinsam mit Ihnen, passend zu Ihren Anforderungen und Ihrem Budget.</p>
-        </div>
-        <div class="badges" data-stagger>
-          <div class="badge"><i><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M11 2l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V5z"/><path d="M7.6 11l2.4 2.4 4.4-4.6" stroke-linecap="round"/></svg></i><div><b>ISO 9001</b><span>zertifiziertes Unternehmen</span></div></div>
-          <div class="badge"><i><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="8" r="5"/><path d="M7.5 12.2L6 20l5-2.6 5 2.6-1.5-7.8"/></svg></i><div><b>Meisterbetrieb</b><span>Elektrotechnik</span></div></div>
-          <div class="badge"><i><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M11 20s-6.5-6-6.5-10.5a6.5 6.5 0 0 1 13 0C17.5 14 11 20 11 20z"/><circle cx="11" cy="9.5" r="2.2"/></svg></i><div><b>Rastede</b><span>Logemanns Damm 62</span></div></div>
-        </div>
-      </div>
-      <div class="team" data-fade>
-        <h3>Geschäftsführung</h3>
-        <ul class="team__lead">
-          <li><b>Michel Grobelny</b><span>Geschäftsführer Technik</span></li>
-          <li><b>Eduard Fitz</b><span>Geschäftsführer Vertrieb</span></li>
-          <li><b>Dr. Viktor Gerliz</b><span>Geschäftsführer Business</span></li>
-        </ul>
-        <h3 class="team__sub">Team</h3>
-        <ul>
-          <li><b>Kevin Keda</b><span>Projektleiter Technik</span></li>
-          <li><b>Andrey Lantsev</b><span>Meister Elektroniker</span></li>
-          <li><b>Daniel Bonacker</b><span>Assistenz der Geschäftsleitung, IT</span></li>
-          <li><b>Thomas Tislin</b><span>Elektroniker</span></li>
-          <li><b>Jannes Grobelny</b><span>Elektronik</span></li>
-          <li><b>Dmitri Cara</b><span>Elektrohelfer</span></li>
-          <li><b>Tobias Deblitz</b><span>Auszubildender Elektronik</span></li>
-        </ul>
-        <div class="team__foot"><span>Wir bilden aus und suchen Verstärkung.</span><a class="link" href="https://www.mem-rastede.de/bewerbung-recruiting/" target="_blank" rel="noopener noreferrer">Jobs &amp; Ausbildung <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></a></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ ANFRAGE ============ -->
-  <section class="contact" id="anfrage" aria-labelledby="contact-h" data-tone="light" data-node="Anfrage">
-    <div class="wrap contact__grid">
-      <div class="contact__intro">
-        <span class="kicker">Projektanfrage</span>
-        <h2 class="h2" id="contact-h" data-reveal>Erzählen Sie uns von Ihrem Projekt.</h2>
-        <p class="lead">Was dürfen wir für Sie umsetzen? Drei kurze Schritte, unverbindlich. Wir melden uns persönlich bei Ihnen.</p>
-        <div class="direct">
-          <div class="direct__item"><span>Telefon</span><strong><a href="tel:+4944025959800">04402 5959800</a></strong></div>
-          <div class="direct__item"><span>E-Mail</span><strong><a href="mailto:info@mem-rastede.de">info@mem-rastede.de</a></strong></div>
-          <div class="direct__item"><span>Adresse</span><strong>Logemanns Damm 62<br>26180 Rastede</strong></div>
-          <div class="direct__item"><span>Erreichbar</span><div class="hours"><b>Mo bis Do</b><span>07:30 bis 17:00 Uhr</span><b>Freitag</b><span>07:30 bis 12:45 Uhr</span></div></div>
-        </div>
-      </div>
-
-      <form class="form" id="form" novalidate aria-label="Projektanfrage">
-        <ol class="fprog" aria-hidden="true">
-          <li class="fprog__item is-on is-cur"><i></i><span>Vorhaben</span></li>
-          <li class="fprog__item"><i></i><span>Objekt</span></li>
-          <li class="fprog__item"><i></i><span>Kontakt</span></li>
-        </ol>
-
-        <fieldset class="fstep" data-fstep="0">
-          <legend class="fstep__title" tabindex="-1">Worum geht es?</legend>
-          <p class="fstep__hint">Schritt 1 von 3. Mehrfachauswahl möglich.</p>
-          <div class="chipset">
-            <label class="chip"><input type="checkbox" name="leistung" value="Photovoltaik" id="c-pv"><span>Photovoltaik</span></label>
-            <label class="chip"><input type="checkbox" name="leistung" value="Stromspeicher" id="c-sp"><span>Stromspeicher</span></label>
-            <label class="chip"><input type="checkbox" name="leistung" value="E-Mobilität / Wallbox" id="c-wb"><span>E-Mobilität / Wallbox</span></label>
-            <label class="chip"><input type="checkbox" name="leistung" value="Elektroinstallation" id="c-el"><span>Elektroinstallation</span></label>
-            <label class="chip"><input type="checkbox" name="leistung" value="Smart Home / KNX" id="c-sh"><span>Smart Home / KNX</span></label>
-            <label class="chip"><input type="checkbox" name="leistung" value="Netzwerk &amp; Glasfaser" id="c-nw"><span>Netzwerk &amp; Glasfaser</span></label>
-            <label class="chip"><input type="checkbox" name="leistung" value="Etwas anderes" id="c-x"><span>Etwas anderes</span></label>
-          </div>
-          <p class="ferr" role="alert" aria-live="polite"></p>
-        </fieldset>
-
-        <fieldset class="fstep" data-fstep="1" hidden>
-          <legend class="fstep__title" tabindex="-1">Wo soll es umgesetzt werden?</legend>
-          <p class="fstep__hint">Schritt 2 von 3. Alles freiwillig, hilft uns aber bei der Vorbereitung.</p>
-          <div class="fgroup">
-            <span class="flabel" id="lbl-obj">Objekt</span>
-            <div class="chipset" role="radiogroup" aria-labelledby="lbl-obj">
-              <label class="chip"><input type="radio" name="objekt" value="Einfamilienhaus" id="o-efh"><span>Einfamilienhaus</span></label>
-              <label class="chip"><input type="radio" name="objekt" value="Mehrfamilienhaus" id="o-mfh"><span>Mehrfamilienhaus</span></label>
-              <label class="chip"><input type="radio" name="objekt" value="Gewerbe / Industrie" id="o-gew"><span>Gewerbe / Industrie</span></label>
-              <label class="chip"><input type="radio" name="objekt" value="Öffentliche Einrichtung" id="o-oe"><span>Öffentliche Einrichtung</span></label>
-            </div>
-          </div>
-          <div class="fgroup">
-            <span class="flabel" id="lbl-bau">Vorhaben</span>
-            <div class="chipset" role="radiogroup" aria-labelledby="lbl-bau">
-              <label class="chip"><input type="radio" name="vorhaben" value="Neubau" id="v-neu"><span>Neubau</span></label>
-              <label class="chip"><input type="radio" name="vorhaben" value="Bestand / Sanierung" id="v-best"><span>Bestand / Sanierung</span></label>
-            </div>
-          </div>
-          <div class="frow">
-            <div class="field"><label for="f-plz">Postleitzahl</label><input id="f-plz" name="plz" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="26180"></div>
-            <div class="field"><label for="f-zeit">Zeitraum</label>
-              <select id="f-zeit" name="zeitraum">
-                <option>So bald wie möglich</option>
-                <option>In den nächsten 3 Monaten</option>
-                <option>Später in diesem Jahr</option>
-                <option>Ich informiere mich erst</option>
-              </select>
-            </div>
-          </div>
-          <p class="ferr" role="alert" aria-live="polite"></p>
-        </fieldset>
-
-        <fieldset class="fstep" data-fstep="2" hidden>
-          <legend class="fstep__title" tabindex="-1">Wie erreichen wir Sie?</legend>
-          <p class="fstep__hint">Schritt 3 von 3. Telefon oder E-Mail genügt.</p>
-          <div class="field" style="margin-top:0"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" maxlength="80" required></div>
-          <div class="frow">
-            <div class="field"><label for="f-tel">Telefon</label><input id="f-tel" name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="40"></div>
-            <div class="field"><label for="f-mail">E-Mail</label><input id="f-mail" name="email" type="email" autocomplete="email" maxlength="120"></div>
-          </div>
-          <div class="field"><label for="f-msg">Nachricht <span>(optional)</span></label><textarea id="f-msg" name="nachricht" rows="3" maxlength="2000" placeholder="Zum Beispiel Dachfläche, Verbrauch oder Wunschtermin"></textarea></div>
-          <label class="consent" for="f-consent"><input type="checkbox" id="f-consent" name="datenschutz"><span class="consent__box" aria-hidden="true"></span><span>Ihre Angaben werden zur Bearbeitung der Anfrage und für eventuelle Rückfragen gespeichert. Mehr dazu in der <a href="https://www.mem-rastede.de/datenschutzerklaerung" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a>.</span></label>
-          <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" tabindex="-1" autocomplete="off" maxlength="100"></div>
-          <p class="ferr" role="alert" aria-live="polite"></p>
-        </fieldset>
-
-        <div class="fnav" id="fnav">
-          <button type="button" class="btn btn--outline" id="f-back" hidden>Zurück</button>
-          <button type="button" class="btn btn--primary" id="f-next">Weiter <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" stroke-width="1.5"/></svg></button>
-          <button type="submit" class="btn btn--primary" id="f-submit" hidden><span>Anfrage senden</span></button>
-        </div>
-
-        <div class="fdone" id="f-done" hidden>
-          <div class="fdone__check"><svg viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M7 15.5l5.5 5.5L23.5 9.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <h3 class="fdone__h" id="f-done-h" tabindex="-1">Danke<span id="f-done-name"></span>. Ihre Anfrage ist da.</h3>
-          <p class="body">Wir melden uns persönlich bei Ihnen, telefonisch oder per E-Mail.</p>
-          <ul class="fdone__sum" id="f-sum"></ul>
-          <p class="fdone__demo" id="f-demo" hidden>Prototyp: Der Versand an MEM wird beim Livegang angebunden.</p>
-        </div>
-      </form>
     </div>
   </section>
 </main>
@@ -434,25 +142,22 @@
       <h4>Kontakt</h4>
       <ul>
         <li><a href="tel:+4944025959800">04402 5959800</a></li>
-        <li><a href="mailto:info@mem-rastede.de">info@mem-rastede.de</a></li>
+        <li><a href="mailto:anfragen@mem-rastede.de">anfragen@mem-rastede.de</a></li>
         <li>Logemanns Damm 62<br>26180 Rastede</li>
         <li>Mo bis Do 07:30 bis 17:00<br>Fr 07:30 bis 12:45</li>
       </ul>
     </div>
     <div>
-      <h4>Leistungen</h4>
+      <h4>Bereiche</h4>
       <ul>
-        <li><a href="#photovoltaik">Photovoltaik &amp; Speicher</a></li>
-        <li><a href="#leistungen">E-Mobilität</a></li>
-        <li><a href="#leistungen">Elektroinstallation</a></li>
-        <li><a href="#leistungen">Smart Home &amp; KNX</a></li>
-        <li><a href="#leistungen">Netzwerk &amp; Glasfaser</a></li>
+        <li><a href="photovoltaik.html" data-via="pv">Photovoltaik &amp; Speicher</a></li>
+        <li><a href="neubau.html" data-via="nb">Elektro im Neubau</a></li>
+        <li><a href="https://www.mem-rastede.de/konfigurator/" target="_blank" rel="noopener noreferrer">PV-Konfigurator</a></li>
       </ul>
     </div>
     <div>
       <h4>Unternehmen</h4>
       <ul>
-        <li><a href="https://www.mem-rastede.de/konfigurator/" target="_blank" rel="noopener noreferrer">PV-Konfigurator</a></li>
         <li><a href="https://www.mem-rastede.de/referenzen/" target="_blank" rel="noopener noreferrer">Referenzen</a></li>
         <li><a href="https://www.mem-rastede.de/bewerbung-recruiting/" target="_blank" rel="noopener noreferrer">Jobs &amp; Ausbildung</a></li>
         <li><a href="https://www.mem-rastede.de/faq/" target="_blank" rel="noopener noreferrer">FAQ</a></li>
@@ -472,20 +177,13 @@
   </div>
 </footer>
 
-<div class="qbar" id="qbar">
-  <a class="btn btn--outline" href="tel:+4944025959800">Anrufen</a>
-  <a class="btn btn--primary" href="#anfrage">Projekt anfragen</a>
-</div>
-
 <!-- Bibliotheken lokal (geprüfte Originaldateien, siehe vendor/QUELLEN.md) -->
 <script src="vendor/gsap/gsap.min.js"></script>
 <script src="vendor/gsap/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis/lenis.min.js"></script>
-
-<!-- Funktion & Bewegung (ohne 3D) -->
 <script src="assets/app.js"></script>
-
-<!-- 3D: Solarfeld, Modul, Hausmodell -->
+<!-- 3D: Sonnenaufgang (Tür Photovoltaik) und Bauplan (Tür Neubau) -->
 <script type="module" src="assets/scene.js"></script>
+<script type="module" src="assets/neubau.js"></script>
 </body>
 </html>
