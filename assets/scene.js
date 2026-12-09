@@ -1,6 +1,7 @@
 import * as THREE from '../vendor/three/three.module.min.js';
 import { RoomEnvironment } from '../vendor/three/addons/RoomEnvironment.js';
 import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js';
+import { quality } from './quality.js';
 
 const root = document.documentElement;
 const reduced = root.classList.contains('reduced');
@@ -231,7 +232,7 @@ void main(){
 /* ============================ Helfer ============================ */
 function makeRenderer(canvas, alpha = false) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha, powerPreference: 'high-performance' });
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, isMobile() ? 1.5 : 1.75));
+  quality.register(r); // Auflösung passt sich der Leistung an (assets/quality.js)
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.ACESFilmicToneMapping;
   r.toneMappingExposure = 0.95;
@@ -724,12 +725,13 @@ function createHouse(canvas) {
   for (let i = 0; i < 11; i++) { const s = add('blinds', box(4.6, 0.012, 0.075), V(0, 1.3 - i * 0.112, 0), { parent: blinds, color: 0xE4E9EC, edges: false }); s.visible = false; slats.push(s); }
 
   /* ── Wallbox und E-Auto ── */
-  const wb = new THREE.Group(); wb.position.set(5.08, 1.05, 1.6); wb.rotation.y = Math.PI / 2; scene.add(wb);
+  const WBZ = 2.95; // Wallbox vorn an der Hauswand, frei sichtbar zwischen Carport-Pfeiler und Auto
+  const wb = new THREE.Group(); wb.position.set(5.08, 1.05, WBZ); wb.rotation.y = Math.PI / 2; scene.add(wb);
   add('wallbox', rbox(0.3, 0.42, 0.12, 0.04), V(0, 0, 0), { parent: wb, color: 0xFFFFFF, r: 0.4 });
   const wbFace = plane(0.22, 0.3, new THREE.MeshStandardMaterial({ color: 0x1b2833, roughness: 0.2, metalness: 0.3 })); wbFace.position.set(0, 0, 0.061); wb.add(wbFace);
   const ringMat = new THREE.MeshBasicMaterial({ color: ACCENT, toneMapped: false, transparent: true });
   const wbRing = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.008, 8, 40), ringMat); wbRing.position.set(0, 0.05, 0.064); wb.add(wbRing);
-  const cableCurve = new THREE.CatmullRomCurve3([V(5.13, 0.85, 1.6), V(5.45, 0.08, 1.85), V(6.2, 0.07, 2.05), V(6.62, 0.6, 1.78)]);
+  const cableCurve = new THREE.CatmullRomCurve3([V(5.13, 0.85, WBZ), V(5.5, 0.08, WBZ + 0.1), V(6.25, 0.07, 2.45), V(6.62, 0.6, 1.78)]);
   add('wallbox', new THREE.TubeGeometry(cableCurve, 48, 0.026, 8), V(0, 0, 0), { color: 0x2A3238, edges: false, r: 0.6 });
   const car = new THREE.Group(); car.position.set(7.65, 0, 0.45); scene.add(car);
   const prof = [[-2.15, 0.32], [2.12, 0.32], [2.18, 0.55], [2.1, 0.78], [1.05, 0.95], [0.28, 1.4], [-1.05, 1.44], [-1.85, 1.08], [-2.14, 0.98], [-2.2, 0.55]];
@@ -783,7 +785,7 @@ function createHouse(canvas) {
   tube('solar', poly([[3.25, 3.2, -3.6], [3.25, 1.3, -3.6]]), 0.032);
   tube('batt', spline([[3.25, 0.68, -3.58], [3.4, 0.22, -3.5], [3.9, 0.2, -3.42], [4.02, 0.42, -3.38]]));
   tube('board', spline([[3.02, 0.95, -3.58], [2.82, 0.85, -3.05], [2.84, 0.8, -2.66]]));
-  tube('ev', spline([[2.84, 0.5, -2.2], [3.4, 0.1, -1.5], [4.7, 0.1, 0.9], [4.98, 0.9, 1.6]]));
+  tube('ev', spline([[2.84, 0.5, -2.2], [3.4, 0.1, -1.5], [4.7, 0.1, 1.6], [4.98, 0.9, 2.95]]));
   tube('cable', cableCurve, 0.034);
   [[[2.84, 1.25, -2.2], [2.84, 1.32, -3.0], [2.84, 1.32, -3.79], [-4.79, 1.32, -3.79], [-4.79, 1.32, 3.4]], [[-3.6, 1.32, -3.79], [-3.6, 0.42, -3.79]], [[-1.2, 1.32, -3.79], [-1.2, 0.42, -3.79]], [[1.3, 1.32, -3.79], [1.3, 0.42, -3.79]], [[-4.79, 1.32, -1.5], [-4.79, 1.11, -1.5]], [[-4.79, 1.32, 1.6], [-4.79, 1.11, 1.6]]].forEach((pts) => tube('wires', poly(pts), 0.022));
   tube('light', spline([[2.84, 1.2, -2.2], [1.0, 1.9, -2.8], [-0.9, 1.2, -3.78]]), 0.022);
@@ -799,7 +801,7 @@ function createHouse(canvas) {
   const STEPS = [
     { cam: orbit(1.6, 2.4, 1.0, 30, 22, 33), hit: V(-0.4, 5.0, 2.3), hl: ['pv'], flows: { pv: 1 }, tags: [['Solarmodule', V(-0.8, 5.8, 1.9)], ['Leitung zum Wechselrichter', V(5.1, 2.3, 4.1)]] },
     { cam: orbit(3.7, 0.7, -3.0, 12, 30, 12), hit: V(4.25, 0.95, -3.4), hl: ['battery', 'inverter'], flows: { solar: 1, batt: 1, board: 0.5 }, lid: 1, tags: [['Stromspeicher', V(4.4, 2.05, -3.45), 'bat'], ['Wechselrichter', V(3.1, 1.85, -3.6)]] },
-    { cam: orbit(6.3, 0.8, 1.5, 62, 17, 13.5), hit: V(5.12, 1.05, 1.6), hl: ['wallbox', 'car'], flows: { ev: 1, cable: 1 }, lid: 1, tags: [['Wallbox', V(5.1, 1.45, 1.6)], ['E-Auto lädt', V(7.65, 1.75, 0.6)]] },
+    { cam: orbit(6.0, 0.9, 2.2, 72, 15, 12.5), hit: V(5.12, 1.05, 2.95), hl: ['wallbox', 'car'], flows: { ev: 1, cable: 1 }, lid: 1, tags: [['Wallbox', V(5.1, 1.45, 2.95)], ['E-Auto lädt', V(7.65, 1.75, 0.6)]] },
     { cam: orbit(2.2, 0.6, -2.4, 30, 38, 12), hit: V(2.84, 0.85, -2.2), hl: ['meter', 'wiring'], flows: { wires: 1, board: 0.6 }, lid: 1, tags: [['Zählerschrank', V(2.82, 1.5, -2.2)], ['Strom fürs ganze Haus', V(-1.2, 0.62, -3.7)]] },
     { cam: orbit(-1.3, 0.9, -0.2, -26, 36, 15.5), hit: V(-2.6, 2.15, -1.5), hl: ['lamps', 'knx', 'blinds'], flows: { light: 1 }, lights: 1, lid: 1, tags: [['Licht', V(-2.6, 2.55, -1.5)], ['KNX-Panel', V(-0.9, 1.32, -3.75)], ['Jalousie', V(-4.0, 1.5, 3.95)]] },
     { cam: orbit(2.8, 0.5, 4.0, 28, 34, 18), hit: V(3.75, 0.85, 2.85), hl: ['rack', 'fiber', 'ap'], flows: { fiber: 1, lan: 1 }, lid: 1, tags: [['Glasfaser-Hausanschluss', V(3.6, 0.75, 8.6)], ['Netzwerkschrank', V(3.75, 1.25, 2.55)], ['WLAN', V(0.2, 1.75, 0.6)]] },
@@ -882,7 +884,7 @@ function createHouse(canvas) {
   const px = new Float32Array(PN), py = new Float32Array(PN), qx = new Float32Array(PN), qy = new Float32Array(PN), pvx = new Float32Array(PN), pvy = new Float32Array(PN);
   const pb = new Float32Array(PN), pa = new Float32Array(PN), pc = new Float32Array(PN), pd = new Float32Array(PN), on = new Uint8Array(PN), lv = new Uint8Array(PN);
   const FS = { burst: false, key: -1, bolts: [], arcs: [], traces: [], strands: [], gs: 40, nA: 0 };
-  const sizeFx = () => { if (!fxCan) return; fxDpr = Math.min(devicePixelRatio || 1, 2); fxCan.width = Math.round(W * fxDpr); fxCan.height = Math.round(H * fxDpr); };
+  const sizeFx = () => { if (!fxCan) return; fxDpr = Math.min(devicePixelRatio || 1, 1.25); fxCan.width = Math.round(W * fxDpr); fxCan.height = Math.round(H * fxDpr); };
   const C_W = '255,255,255', C_L = '190,234,253', C_M = '143,211,245', C_A = '95,192,240';
   const rgba = (rgb, a) => 'rgba(' + rgb + ',' + Math.min(1, Math.max(0, a)).toFixed(3) + ')';
 
@@ -1527,6 +1529,7 @@ void main(){
   let last = performance.now();
   const frame = (now) => {
     const dt = Math.min(0.05, Math.max(0, now - last) / 1000); last = now;
+    quality.tick(now);
     try { stage && stage.update(dt, now / 1000); } catch (e) { console.warn('[mem:stage]', e); stage = null; }
     try { house && house.update(dt, now / 1000); } catch (e) { console.warn('[mem:house]', e); house = null; }
     try { foot && foot.update(dt, now / 1000); } catch (e) { console.warn('[mem:foot]', e); foot = null; }
