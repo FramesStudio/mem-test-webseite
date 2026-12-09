@@ -62,7 +62,7 @@
     if (root.classList.contains('via')) {
       el && el.remove();
       let up = false;
-      const lift = () => { if (up) return; up = true; requestAnimationFrame(() => { root.classList.add('revealed'); finish(); }); };
+      const lift = () => { if (up) return; up = true; root.classList.add('revealed'); finish(); };
       addEventListener('mem:gl-ready', () => setTimeout(lift, 60), { once: true });
       addEventListener('mem:nb-ready', () => setTimeout(lift, 60), { once: true });
       addEventListener('mem:gl-fail', lift, { once: true });
